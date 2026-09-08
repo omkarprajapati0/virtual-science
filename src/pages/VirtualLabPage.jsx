@@ -24,8 +24,9 @@ export default function VirtualLabPage() {
       </div>
 
       <p className="muted lab-intro">
-        Explore on desktop with keyboard and mouse, or enter VR when your browser
-        and headset support WebXR. Point at or click equipment to inspect it.
+        Explore on desktop with keyboard and mouse, or enter VR when your
+        browser and headset support WebXR. Point at or click equipment to
+        inspect it.
       </p>
 
       <div className="lab-controls-panel" aria-label="Laboratory controls">

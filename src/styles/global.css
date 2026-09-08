@@ -333,6 +333,7 @@ section[id] {
   background: #f5f8f1;
   border: 1px solid #e0e9d7;
 }
+
 .webxr-controls {
   display: flex;
   align-items: center;
@@ -340,6 +341,7 @@ section[id] {
   gap: 10px;
   margin-bottom: 16px;
 }
+
 .webxr-message {
   color: #a84943;
   font-size: 0.78rem;
