@@ -11,7 +11,7 @@ export default function Footer() {
         <nav aria-label="Footer navigation">
           <Link to="/#about">About the project</Link>
           <Link to="/#subjects">Subjects</Link>
-          <Link to="/dashboard">Dashboard preview</Link>
+          <Link to="/dashboard">Student dashboard</Link>
         </nav>
       </div>
       <div className="container footer-bottom">

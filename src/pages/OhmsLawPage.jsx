@@ -9,6 +9,7 @@ const format = (value) => Number(value).toFixed(2);
 export default function OhmsLawPage() {
   const [voltage, setVoltage] = useState(6);
   const [resistance, setResistance] = useState(10);
+  const [powered, setPowered] = useState(false);
   const current = calculateCurrent(voltage, resistance);
 
   const controls = (
@@ -21,8 +22,9 @@ export default function OhmsLawPage() {
           <span className="experiment-label">Controls</span>
           <h2 id="ohms-controls-title">Adjust the circuit</h2>
         </div>
-        <span className="control-state">Live circuit</span>
+        <span className="control-state">{powered ? "Circuit powered" : "Switch open"}</span>
       </div>
+      <div className="experiment-action-row"><button className="button" type="button" onClick={() => setPowered((value) => !value)}>{powered ? "Open switch" : "Close switch"}</button><button className="button button-secondary" type="button" onClick={() => { setVoltage(6); setResistance(10); setPowered(false); }}>Reset circuit</button></div>
       <div className="control-grid">
         <label className="range-control">
           <span>
@@ -76,7 +78,7 @@ export default function OhmsLawPage() {
         </div>
         <div>
           <span>Current</span>
-          <strong>{format(current)} A</strong>
+          <strong>{format(powered ? current : 0)} A</strong>
         </div>
       </div>
     </section>
@@ -84,20 +86,19 @@ export default function OhmsLawPage() {
 
   const result = (
     <section
-      className="experiment-result experiment-result-complete"
+      className={`experiment-result ${powered ? "experiment-result-complete" : ""}`}
       aria-live="polite"
     >
       <div>
         <span className="experiment-label">Result</span>
-        <h2>Current recalculated</h2>
+        <h2>{powered ? "Current measured" : "Close the switch to measure"}</h2>
         <p>
-          Changing either control updates the current through the circuit
-          immediately.
+          {powered ? "The ammeter now shows the current predicted by V ÷ R." : "Set the supply and resistance, then close the switch to complete the circuit."}
         </p>
       </div>
       <div className="experiment-result-actions">
-        <span className="result-equation">I = {format(current)} A</span>
-        <QuizLaunchButton experimentId="ohms-law" />
+        <span className="result-equation">I = {format(powered ? current : 0)} A</span>
+        {powered ? <QuizLaunchButton experimentId="ohms-law" /> : <button className="button" type="button" disabled>Take Quiz</button>}
       </div>
     </section>
   );
@@ -131,6 +132,7 @@ export default function OhmsLawPage() {
           voltage={voltage}
           resistance={resistance}
           current={current}
+          powered={powered}
         />
       }
       controls={controls}

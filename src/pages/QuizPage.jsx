@@ -21,7 +21,7 @@ export default function QuizPage() {
     <section className="section container quiz-page">
       <header className="quiz-header">
         <div>
-          <p className="eyebrow">PHASE 8 / CHECK YOUR UNDERSTANDING</p>
+          <p className="eyebrow">QUIZ / CHECK YOUR UNDERSTANDING</p>
           <h1>{quiz.title}</h1>
           <p className="muted">
             Answer each question, submit your responses, and review your result.

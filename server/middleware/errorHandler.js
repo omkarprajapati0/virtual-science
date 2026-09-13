@@ -6,9 +6,15 @@ export function notFoundHandler(request, response) {
 }
 
 export function errorHandler(error, request, response, next) {
+  const suppliedStatus = error.statusCode ?? error.status;
   const statusCode =
-    error.statusCode ||
-    (error.code === 11000 ? 409 : error.name === "ValidationError" ? 400 : 500);
+    Number.isInteger(suppliedStatus) && suppliedStatus >= 400 && suppliedStatus <= 599
+      ? suppliedStatus
+      : error.code === 11000
+        ? 409
+        : error.name === "ValidationError"
+          ? 400
+          : 500;
   const message = statusCode === 500 ? "Internal server error" : error.message;
 
   if (statusCode === 500) console.error(error);

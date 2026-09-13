@@ -18,7 +18,7 @@ export default function DashboardPage() {
   const stats = progress
     ? [
         [
-          "Experiments planned",
+          "Quiz-enabled experiments",
           String(progress.totalExperiments),
           "From MongoDB",
         ],
@@ -39,7 +39,7 @@ export default function DashboardPage() {
         ],
       ]
     : [
-        ["Experiments planned", "—", "Loading progress"],
+        ["Quiz-enabled experiments", "—", "Loading progress"],
         ["Completed", "—", "Loading progress"],
         ["Average quiz score", "—", "Loading progress"],
         ["Overall progress", "—", "Loading progress"],
@@ -77,7 +77,7 @@ export default function DashboardPage() {
       </div>
       <div className="dashboard-columns">
         <section className="continue-card">
-          <p className="eyebrow">CONTINUE LEARNING · SAMPLE</p>
+          <p className="eyebrow">CONTINUE LEARNING</p>
           <h2>
             Let curiosity
             <br />
@@ -85,15 +85,9 @@ export default function DashboardPage() {
           </h2>
           <p>Simple Pendulum · Physics · Beginner</p>
           <p className="small">
-            First planned simulation. Start with the learning objective.
+            Adjust the pendulum variables, observe the motion, and record the result.
           </p>
-          <button
-            type="button"
-            className="button button-light"
-            onClick={() => setSelected(experiments[0])}
-          >
-            Continue learning — overview <span aria-hidden="true">↗</span>
-          </button>
+          <Link className="button button-light" to="/virtual-lab/pendulum">Continue experiment <span aria-hidden="true">↗</span></Link>
           <span className="continue-symbol" aria-hidden="true">
             ↔
           </span>
@@ -101,10 +95,7 @@ export default function DashboardPage() {
         <section className="panel">
           <h2>Learning progress</h2>
           <p className="small muted">Saved completion across experiments</p>
-          {[
-            ["Physics", progress?.completedExperiments || 0, 3],
-            ["Chemistry", 0, 1],
-          ].map(([label, completed, total]) => (
+          {[["Overall", progress?.completedExperiments || 0, progress?.totalExperiments || 1]].map(([label, completed, total]) => (
             <div className="progress-item" key={label}>
               <div>
                 <label htmlFor={`progress-${label}`}>{label}</label>
@@ -196,10 +187,10 @@ export default function DashboardPage() {
       </section>
       <div className="dashboard-bottom">
         <p className="muted">
-          The virtual laboratory will be built in Phase 3.
+          Explore all available simulations and engineering projects.
         </p>
-        <Link to="/#experiments" className="text-button">
-          Browse all planned experiments ↗
+        <Link to="/virtual-lab" className="text-button">
+          Browse all activities ↗
         </Link>
       </div>
       <ExperimentDialog

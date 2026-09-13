@@ -4,6 +4,7 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import ExperimentCard from "../components/ExperimentCard.jsx";
 import ExperimentDialog from "../components/ExperimentDialog.jsx";
 import { experiments } from "../data/experiments.js";
+
 const features = [
   [
     "01",
@@ -20,6 +21,15 @@ const features = [
     "Learn at your own pace",
     "Repeat experiments, test your understanding, and build confidence.",
   ],
+];
+const subjects = [
+  ["Physics", "Motion, electricity, optics, heat, and waves", "↔", "sage"],
+  ["Chemistry", "Reactions, solutions, analysis, and separation", "⚗", "peach"],
+  ["Electronics", "Breadboards, circuits, instruments, and logic", "⌁", "blue"],
+  ["Telecommunication", "Modulation, sampling, wireless links, and antennas", "∿", "lavender"],
+  ["Mechanical", "Machines, fluids, vibration, engines, and heat", "⚙", "peach"],
+  ["Computer Science", "Algorithms, operating systems, and networks", "⌘", "lavender"],
+  ["Civil", "Structures, hydraulics, materials, and surveying", "△", "sage"],
 ];
 export default function LandingPage() {
   const [selected, setSelected] = useState(null);
@@ -41,8 +51,8 @@ export default function LandingPage() {
             explore, ask questions, and turn “what if” into understanding.
           </p>
           <div className="button-row">
-            <Link to="/dashboard" className="button">
-              Explore the preview <span aria-hidden="true">↗</span>
+            <Link to="/virtual-lab" className="button">
+              Explore activities <span aria-hidden="true">↗</span>
             </Link>
             <a href="#experiments" className="button button-outline">
               Browse experiments
@@ -55,7 +65,7 @@ export default function LandingPage() {
         </div>
         <div
           className="hero-art"
-          aria-label="Decorative illustration of a pendulum, representing the first planned experiment"
+          aria-label="Animated illustration of the Simple Pendulum experiment"
         >
           <div className="art-heading">
             <span>THE DISCOVERY SERIES</span>
@@ -76,7 +86,7 @@ export default function LandingPage() {
           </div>
           <div className="art-bottom">
             <span>Simple Pendulum</span>
-            <span className="art-pill">Coming in Phase 6 ↗</span>
+            <Link className="art-pill" to="/virtual-lab/pendulum">Start experiment ↗</Link>
           </div>
         </div>
       </section>
@@ -104,14 +114,13 @@ export default function LandingPage() {
           </h2>
           <p className="muted">
             Virtual Science Lab is a college project with a simple goal: make
-            practical science more accessible. We’re building a browser-based
+            practical science more accessible. We're building a browser-based
             space where students can explore scientific ideas through guided
             experiments.
           </p>
           <p className="small muted">
-            Currently available: this website and UI previews. The 3D lab,
-            simulations, quizzes, and saved progress are planned for later
-            phases.
+            Available now: interactive simulations across seven departments,
+            quizzes, secure student accounts, and saved learning progress.
           </p>
         </div>
       </section>
@@ -120,7 +129,7 @@ export default function LandingPage() {
           <SectionHeading
             eyebrow="DESIGNED FOR LEARNING"
             title="From a question to an “aha!”"
-            description="The learning experience we’re building, one phase at a time."
+            description="A complete learning flow from guided theory to a recorded result."
           />
           <div className="three-grid">
             {features.map(([number, title, description]) => (
@@ -130,7 +139,7 @@ export default function LandingPage() {
                 </span>
                 <h3>{title}</h3>
                 <p>{description}</p>
-                <span className="small muted">Planned capability</span>
+                <span className="small muted">Available now</span>
               </article>
             ))}
           </div>
@@ -142,36 +151,7 @@ export default function LandingPage() {
           title="Different subjects. Shared discovery."
         />
         <div className="subject-grid">
-          <a
-            href="#experiments"
-            className="subject-card sage"
-            onClick={() => setSubject("Physics")}
-          >
-            <span className="subject-icon" aria-hidden="true">
-              ↔
-            </span>
-            <div>
-              <h3>Physics</h3>
-              <p>Motion, electricity & the nature of light</p>
-              <span className="small">3 planned experiments</span>
-            </div>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a
-            href="#experiments"
-            className="subject-card peach"
-            onClick={() => setSubject("Chemistry")}
-          >
-            <span className="subject-icon" aria-hidden="true">
-              ⚗
-            </span>
-            <div>
-              <h3>Chemistry</h3>
-              <p>Reactions, solutions & little transformations</p>
-              <span className="small">1 planned experiment</span>
-            </div>
-            <span aria-hidden="true">↗</span>
-          </a>
+          {subjects.map(([name, description, icon, tone]) => <Link key={name} to={`/virtual-lab?subject=${encodeURIComponent(name)}`} className={`subject-card ${tone}`}><span className="subject-icon" aria-hidden="true">{icon}</span><div><h3>{name}</h3><p>{description}</p><span className="small">Open department activities</span></div><span aria-hidden="true">↗</span></Link>)}
         </div>
       </section>
       <section
@@ -181,7 +161,7 @@ export default function LandingPage() {
         <SectionHeading
           eyebrow="YOUR NEXT DISCOVERY"
           title="Small experiments. Big ideas."
-          description="Get to know the experiments on our roadmap."
+          description="Preview four core experiments, then open the full activity catalog."
         />
         <div className="filter-row" aria-label="Filter experiments by subject">
           {["All subjects", "Physics", "Chemistry"].map((item) => (
@@ -202,7 +182,7 @@ export default function LandingPage() {
                   subject === "All subjects" || item.subject === subject,
               ).length
             }{" "}
-            planned experiments
+            featured experiments
           </span>
         </div>
         <div className="experiment-grid">
@@ -218,10 +198,7 @@ export default function LandingPage() {
               />
             ))}
         </div>
-        <p className="small muted">
-          * Estimated learning time. Simulations are not available in this UI
-          preview.
-        </p>
+        <p className="small muted">* Estimated learning time. Select an experiment to open its overview and start the simulation.</p>
       </section>
       <section id="how-it-works" className="section section-tinted">
         <div className="container">

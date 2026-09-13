@@ -45,6 +45,14 @@ function validateExperiment(data) {
   if (missing) throw validationError(`${missing} is required`);
 }
 
+function validateExperimentUpdate(data) {
+  const fields = Object.entries(data);
+  if (fields.length === 0)
+    throw validationError("Provide at least one experiment field to update");
+  const emptyField = fields.find(([, value]) => !String(value ?? "").trim());
+  if (emptyField) throw validationError(`${emptyField[0]} cannot be empty`);
+}
+
 export async function listAdminExperiments(request, response) {
   const experiments = await Experiment.find()
     .select("-__v")
@@ -62,7 +70,7 @@ export async function createExperiment(request, response) {
 
 export async function updateExperiment(request, response) {
   const data = pickExperimentFields(request.body);
-  validateExperiment(data);
+  validateExperimentUpdate(data);
   const experiment = await Experiment.findOneAndUpdate(
     { id: request.params.id },
     { $set: data },

@@ -44,7 +44,7 @@ export default function SimplePendulumPage() {
     <section className="section container pendulum-page">
       <header className="pendulum-header">
         <div>
-          <p className="eyebrow">PHASE 6 / PHYSICS</p>
+          <p className="eyebrow">PHYSICS / MECHANICS</p>
           <h1>Simple Pendulum</h1>
           <p className="muted pendulum-lead">
             Investigate how the length of a pendulum changes its time period.

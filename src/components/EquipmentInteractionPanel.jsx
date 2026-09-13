@@ -6,7 +6,7 @@ export default function EquipmentInteractionPanel({ equipment, onClear }) {
       <aside className="equipment-interaction-panel" aria-live="polite">
         <span className="equipment-panel-label">Object interaction</span>
         <h2>Select a laboratory object</h2>
-        <p>Point at or click equipment in the room to inspect it.</p>
+        <p>Point at or click an illuminated station to inspect its equipment.</p>
       </aside>
     );
   }

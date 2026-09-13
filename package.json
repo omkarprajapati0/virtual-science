@@ -11,7 +11,10 @@
     "server:dev": "node --watch server/server.js",
     "db:seed": "node server/seed.js",
     "db:check": "node server/scripts/checkDatabase.js",
-    "db:read-experiments": "node server/scripts/readExperiments.js"
+    "db:read-experiments": "node server/scripts/readExperiments.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:logic": "node --test tests/experiment-calculations.test.js tests/science-practicals.test.js",
+    "test:api": "node --test --test-concurrency=1 tests/api.integration.test.js"
   },
   "engines": {
     "node": ">=22.12.0"

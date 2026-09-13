@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
-import { XR } from "@react-three/xr";
+import { ContactShadows, Html } from "@react-three/drei";
+import { XR, XROrigin, useXR } from "@react-three/xr";
+import VRInspectionPanel from "./VRInspectionPanel.jsx";
 import * as THREE from "three";
 import { LAB_EQUIPMENT } from "../data/labEquipment.js";
 import { xrStore } from "../lib/xr.js";
@@ -13,33 +14,40 @@ const PLAYER_RADIUS = 0.6;
 const INITIAL_POSITION = new THREE.Vector3(0, PLAYER_HEIGHT, 8.5);
 
 const LAB_COLLISION_BOXES = [
-  { x: -5.4, z: -3.2, w: 3.2, d: 2.2 },
-  { x: 0, z: -3.2, w: 3.2, d: 2.2 },
-  { x: 5.4, z: -3.2, w: 3.2, d: 2.2 },
-  { x: -5.4, z: 3.2, w: 3.2, d: 2.2 },
-  { x: 0, z: 3.2, w: 3.2, d: 2.2 },
-  { x: 5.4, z: 3.2, w: 3.2, d: 2.2 },
-  { x: -9.8, z: 8.2, w: 1.8, d: 1.2 },
-  { x: 9.8, z: 8.2, w: 1.8, d: 1.2 },
-  { x: -9.5, z: -8.2, w: 3.1, d: 1.1 },
-  { x: 9.5, z: -8.2, w: 3.1, d: 1.1 },
+  { x: -5.8, z: -3.8, w: 1.5, d: 1.5 },
+  { x: -2.9, z: -6.2, w: 1.5, d: 1.5 },
+  { x: 0, z: -7, w: 1.5, d: 1.5 },
+  { x: 2.9, z: -6.2, w: 1.5, d: 1.5 },
+  { x: 5.8, z: -3.8, w: 1.5, d: 1.5 },
+  { x: -5.8, z: 1.2, w: 1.5, d: 1.5 },
+  { x: 5.8, z: 1.2, w: 1.5, d: 1.5 },
+  { x: -3.4, z: 4.3, w: 1.5, d: 1.5 },
+  { x: 3.4, z: 4.3, w: 1.5, d: 1.5 },
 ];
 
 function Wall({ position, size }) {
   return (
     <mesh position={position} castShadow receiveShadow>
       <boxGeometry args={size} />
-      <meshStandardMaterial color="#eff4ec" />
+      <meshStandardMaterial color="#f5f7f2" roughness={0.88} />
     </mesh>
   );
 }
 
 function Floor() {
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[24, 22]} />
-      <meshStandardMaterial color="#bfc9b3" roughness={0.9} metalness={0.05} />
-    </mesh>
+    <group>
+      <mesh position={[0, -0.25, 0]} receiveShadow>
+        <cylinderGeometry args={[10.8, 10.8, 0.5, 64]} />
+        <meshStandardMaterial color="#102f32" roughness={0.58} metalness={0.18} />
+      </mesh>
+      {[3.2, 6.5, 10.1].map((radius) => (
+        <mesh key={radius} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[radius - 0.025, radius + 0.025, 64]} />
+          <meshBasicMaterial color="#64d7c2" transparent opacity={0.42} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -56,29 +64,71 @@ function LaboratoryTable({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
   return (
     <group position={position} rotation={rotation}>
       <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.6, 0.22, 1.4]} />
-        <meshStandardMaterial color="#b38d6d" roughness={0.8} />
+        <boxGeometry args={[3.25, 0.18, 1.45]} />
+        <meshStandardMaterial color="#f1f3ed" roughness={0.38} />
       </mesh>
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 0.12]} />
-        <meshStandardMaterial color="#8f7b6d" roughness={0.85} />
+      <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
+        <boxGeometry args={[2.65, 0.58, 1.08]} />
+        <meshStandardMaterial color="#2d6f68" roughness={0.62} />
       </mesh>
-      <mesh position={[1.1, 0.45, 0.52]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 0.12]} />
-        <meshStandardMaterial color="#8f7b6d" roughness={0.85} />
+      <mesh position={[0, 0.76, 0.55]} castShadow>
+        <boxGeometry args={[2.3, 0.34, 0.035]} />
+        <meshStandardMaterial color="#255d58" roughness={0.58} />
       </mesh>
-      <mesh position={[-1.1, 0.45, -0.52]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 0.12]} />
-        <meshStandardMaterial color="#8f7b6d" roughness={0.85} />
+      <mesh position={[0, 0.76, 0.572]}>
+        <boxGeometry args={[0.025, 0.26, 0.02]} />
+        <meshStandardMaterial color="#91c7b5" />
       </mesh>
-      <mesh position={[1.1, 0.45, -0.52]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 0.12]} />
-        <meshStandardMaterial color="#8f7b6d" roughness={0.85} />
+    </group>
+  );
+}
+
+function CeilingLight({ position }) {
+  return (
+    <group position={position}>
+      <mesh>
+        <boxGeometry args={[3.4, 0.08, 0.75]} />
+        <meshStandardMaterial color="#ffffff" emissive="#fff7dd" emissiveIntensity={1.4} />
       </mesh>
-      <mesh position={[-1.1, 0.45, 0.52]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 1.5, 0.12]} />
-        <meshStandardMaterial color="#8f7b6d" roughness={0.85} />
+      <pointLight position={[0, -0.5, 0]} intensity={0.48} distance={9} color="#fff7e7" />
+    </group>
+  );
+}
+
+function WindowPanel({ position, rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh>
+        <boxGeometry args={[3.8, 2.2, 0.08]} />
+        <meshStandardMaterial color="#294f4b" roughness={0.55} />
       </mesh>
+      <mesh position={[0, 0, 0.055]}>
+        <planeGeometry args={[3.5, 1.9]} />
+        <meshStandardMaterial color="#9fd2d7" emissive="#80b9c2" emissiveIntensity={0.25} roughness={0.15} />
+      </mesh>
+      <mesh position={[0, 0, 0.1]}>
+        <boxGeometry args={[0.06, 1.9, 0.03]} />
+        <meshStandardMaterial color="#f3f6f1" />
+      </mesh>
+    </group>
+  );
+}
+
+function WallFeature() {
+  return (
+    <group position={[0, 3.55, -10.55]}>
+      <mesh>
+        <boxGeometry args={[6.4, 1.35, 0.12]} />
+        <meshStandardMaterial color="#173f35" roughness={0.58} />
+      </mesh>
+      {[[-2.25, "#76b89d"], [-0.75, "#e7b65a"], [0.75, "#7ac2d0"], [2.25, "#d77a5b"]].map(
+        ([x, color]) => (
+          <mesh key={x} position={[x, 0, 0.08]}>
+            <circleGeometry args={[0.28, 24]} />
+            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.15} />
+          </mesh>
+        ),
+      )}
     </group>
   );
 }
@@ -134,11 +184,11 @@ function Chair({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
     <group position={position} rotation={rotation}>
       <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.9, 0.12, 0.9]} />
-        <meshStandardMaterial color="#c9b18a" roughness={0.85} />
+        <meshStandardMaterial color="#e7b65a" roughness={0.68} />
       </mesh>
       <mesh position={[0, 0.38, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.82, 0.52, 0.12]} />
-        <meshStandardMaterial color="#d8c6a1" roughness={0.87} />
+        <meshStandardMaterial color="#f0c86f" roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.17, 0.35]} castShadow receiveShadow>
         <boxGeometry args={[0.12, 0.7, 0.12]} />
@@ -396,6 +446,7 @@ function InteractiveEquipment({
   children,
 }) {
   const selected = selectedId === equipment.id;
+  const inVR = useXR((state) => state.mode === "immersive-vr");
 
   const selectEquipment = (event) => {
     event.stopPropagation();
@@ -405,7 +456,8 @@ function InteractiveEquipment({
   return (
     <group
       position={position}
-      onPointerOver={selectEquipment}
+      name={`equipment-${equipment.id}`}
+      onPointerOver={inVR ? undefined : selectEquipment}
       onClick={selectEquipment}
     >
       {selected && (
@@ -459,7 +511,63 @@ function Microscope({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
   );
 }
 
-function LabEnvironment({ selectedId, onSelect }) {
+function EquipmentPod({ color = "#62d4bd", label, children }) {
+  return (
+    <group>
+      <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.78, 0.92, 0.36, 32]} />
+        <meshStandardMaterial color="#eaf4ef" roughness={0.32} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.37, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.58, 0.72, 32]} />
+        <meshBasicMaterial color={color} transparent opacity={0.9} side={THREE.DoubleSide} />
+      </mesh>
+      <pointLight position={[0, 0.75, 0]} color={color} intensity={0.45} distance={2.8} />
+      <Html position={[0, 1.75, 0]} center distanceFactor={8} pointerEvents="none">
+        <span className="station-label">{label}</span>
+      </Html>
+      <group position={[0, 0.42, 0]}>{children}</group>
+    </group>
+  );
+}
+
+function DiscoveryCore() {
+  const core = useRef();
+
+  useFrame((_, delta) => {
+    if (core.current) core.current.rotation.y += delta * 0.35;
+  });
+
+  return (
+    <group position={[0, 1.65, -1.1]}>
+      <mesh position={[0, -1.42, 0]} receiveShadow>
+        <cylinderGeometry args={[1.5, 1.75, 0.22, 48]} />
+        <meshStandardMaterial color="#173f42" metalness={0.35} roughness={0.4} />
+      </mesh>
+      <group ref={core}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.9, 0.025, 10, 64]} />
+          <meshBasicMaterial color="#79e0ce" />
+        </mesh>
+        <mesh rotation={[Math.PI / 3, Math.PI / 5, 0]}>
+          <torusGeometry args={[0.9, 0.025, 10, 64]} />
+          <meshBasicMaterial color="#f0bd58" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 3, Math.PI / 5, 0]}>
+          <torusGeometry args={[0.9, 0.025, 10, 64]} />
+          <meshBasicMaterial color="#79bdda" />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[0.24, 24, 24]} />
+          <meshStandardMaterial color="#f2f7f3" emissive="#76dcc8" emissiveIntensity={0.8} />
+        </mesh>
+      </group>
+      <pointLight color="#77dfcb" intensity={1.1} distance={6} />
+    </group>
+  );
+}
+
+function RoomEnvironment({ selectedId, onSelect }) {
   const [
     beaker,
     flask,
@@ -480,19 +588,24 @@ function LabEnvironment({ selectedId, onSelect }) {
       <Wall position={[-11.8, 3, 0]} size={[0.4, 6, 22]} />
       <Wall position={[11.8, 3, 0]} size={[0.4, 6, 22]} />
       <Ceiling />
+      <WallFeature />
+      <WindowPanel position={[-7.3, 3.45, -10.55]} />
+      <WindowPanel position={[7.3, 3.45, -10.55]} />
+      <CeilingLight position={[-5, 5.98, -3]} />
+      <CeilingLight position={[0, 5.98, 2]} />
+      <CeilingLight position={[5, 5.98, -3]} />
 
-      <LaboratoryTable position={[-5.4, 0, -3.2]} />
-      <LaboratoryTable position={[0, 0, -3.2]} />
-      <LaboratoryTable position={[5.4, 0, -3.2]} />
-      <LaboratoryTable position={[-5.4, 0, 3.2]} />
-      <LaboratoryTable position={[0, 0, 3.2]} />
-      <LaboratoryTable position={[5.4, 0, 3.2]} />
+      <LaboratoryTable position={[-5.4, 0, -2.8]} />
+      <LaboratoryTable position={[0, 0, -5.6]} />
+      <LaboratoryTable position={[5.4, 0, -2.8]} />
+      <LaboratoryTable position={[-5.4, 0, 2.7]} />
+      <LaboratoryTable position={[5.4, 0, 2.7]} />
 
       <InteractiveEquipment
         equipment={beaker}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[-5.4, 0, -3.2]}
+        position={[-5.4, 0, -2.8]}
         highlightPosition={[-0.55, 1.5, 0.3]}
       >
         <Beaker position={[-0.55, 1.48, 0.3]} />
@@ -501,7 +614,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={flask}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[-5.4, 0, -3.2]}
+        position={[-5.4, 0, -2.8]}
         highlightPosition={[0.3, 1.5, 0.25]}
       >
         <Flask position={[0.3, 1.48, 0.25]} />
@@ -510,7 +623,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={testTube}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[0, 0, -3.2]}
+        position={[0, 0, -5.6]}
         highlightPosition={[-0.5, 1.5, 0.2]}
       >
         <TestTube position={[-0.5, 1.48, 0.2]} />
@@ -519,7 +632,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={bunsenBurner}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[0, 0, -3.2]}
+        position={[0, 0, -5.6]}
         highlightPosition={[0, 1.5, 0.2]}
       >
         <BunsenBurner position={[0, 1.48, 0.2]} />
@@ -528,7 +641,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={measuringCylinder}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[0, 0, -3.2]}
+        position={[0, 0, -5.6]}
         highlightPosition={[0.5, 1.5, 0.2]}
       >
         <MeasuringCylinder position={[0.5, 1.48, 0.2]} />
@@ -537,7 +650,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={pendulum}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[5.4, 0, -3.2]}
+        position={[5.4, 0, -2.8]}
         highlightPosition={[0, 1.5, 0]}
       >
         <Pendulum position={[0, 1.48, 0]} />
@@ -546,7 +659,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={voltmeter}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[-5.4, 0, 3.2]}
+        position={[-5.4, 0, 2.7]}
         highlightPosition={[-0.38, 1.5, 0]}
       >
         <Voltmeter position={[-0.38, 1.48, 0]} />
@@ -555,7 +668,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={resistor}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[-5.4, 0, 3.2]}
+        position={[-5.4, 0, 2.7]}
         highlightPosition={[0.42, 1.5, 0]}
       >
         <Resistor position={[0.42, 1.48, 0]} />
@@ -564,7 +677,7 @@ function LabEnvironment({ selectedId, onSelect }) {
         equipment={prism}
         selectedId={selectedId}
         onSelect={onSelect}
-        position={[0, 0, 3.2]}
+        position={[5.4, 0, 2.7]}
         highlightPosition={[0, 1.5, 0]}
       >
         <Prism position={[0, 1.48, 0]} />
@@ -575,10 +688,10 @@ function LabEnvironment({ selectedId, onSelect }) {
       <Cabinet position={[-9.8, 1.05, 8.2]} />
       <Cabinet position={[9.8, 1.05, 8.2]} />
 
-      <Chair position={[-8, 0, 0.5]} rotation={[0, 0.8, 0]} />
-      <Chair position={[-3.2, 0, 0.5]} rotation={[0, 1.3, 0]} />
-      <Chair position={[3.2, 0, -0.2]} rotation={[0, -0.9, 0]} />
-      <Chair position={[8.0, 0, -0.7]} rotation={[0, -0.4, 0]} />
+      <Chair position={[-5.4, 0, 1.25]} rotation={[0, 0, 0]} />
+      <Chair position={[5.4, 0, 1.25]} rotation={[0, 0, 0]} />
+      <Chair position={[-5.4, 0, -4.35]} rotation={[0, Math.PI, 0]} />
+      <Chair position={[5.4, 0, -4.35]} rotation={[0, Math.PI, 0]} />
 
       <mesh position={[-10.5, 1.9, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.44, 2.4, 1.4]} />
@@ -588,6 +701,51 @@ function LabEnvironment({ selectedId, onSelect }) {
         <boxGeometry args={[0.44, 2.4, 1.4]} />
         <meshStandardMaterial color="#dfeae3" roughness={0.8} />
       </mesh>
+    </group>
+  );
+}
+
+function LabEnvironment({ selectedId, onSelect }) {
+  const [
+    beaker,
+    flask,
+    testTube,
+    bunsenBurner,
+    measuringCylinder,
+    pendulum,
+    voltmeter,
+    resistor,
+    prism,
+  ] = LAB_EQUIPMENT;
+
+  const stations = [
+    { equipment: beaker, position: [-5.8, 0, -3.8], color: "#63cdd7", model: <Beaker /> },
+    { equipment: flask, position: [-2.9, 0, -6.2], color: "#b06dca", model: <Flask /> },
+    { equipment: testTube, position: [0, 0, -7], color: "#efb95b", model: <TestTube /> },
+    { equipment: bunsenBurner, position: [2.9, 0, -6.2], color: "#ef805b", model: <BunsenBurner /> },
+    { equipment: measuringCylinder, position: [5.8, 0, -3.8], color: "#58bfd2", model: <MeasuringCylinder /> },
+    { equipment: pendulum, position: [-5.8, 0, 1.2], color: "#efb95b", model: <Pendulum /> },
+    { equipment: voltmeter, position: [5.8, 0, 1.2], color: "#73d0b3", model: <Voltmeter /> },
+    { equipment: resistor, position: [-3.4, 0, 4.3], color: "#ef805b", model: <Resistor /> },
+    { equipment: prism, position: [3.4, 0, 4.3], color: "#8d7cda", model: <Prism /> },
+  ];
+
+  return (
+    <group>
+      <Floor />
+      <DiscoveryCore />
+      {stations.map(({ equipment, position, color, model }) => (
+        <InteractiveEquipment
+          key={equipment.id}
+          equipment={equipment}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          position={position}
+          highlightPosition={[0, 0.44, 0]}
+        >
+          <EquipmentPod color={color} label={equipment.name}>{model}</EquipmentPod>
+        </InteractiveEquipment>
+      ))}
     </group>
   );
 }
@@ -602,8 +760,10 @@ function collidesWithObstacle(x, z) {
 
 function MovementRig({ onStateChange }) {
   const { camera, gl } = useThree();
+  const inVR = useXR((state) => state.mode === "immersive-vr");
+  const lastReport = useRef("");
   const yaw = useRef(0);
-  const pitch = useRef(-0.28);
+  const pitch = useRef(-0.06);
   const position = useRef(INITIAL_POSITION.clone());
   const keyState = useRef({
     forward: false,
@@ -614,6 +774,9 @@ function MovementRig({ onStateChange }) {
   const pointer = useRef({ active: false, x: -1, y: -1 });
 
   useEffect(() => {
+    keyState.current = {};
+    pointer.current.active = false;
+    if (inVR) return;
     camera.rotation.order = "YXZ";
     if (!gl.xr.isPresenting) {
       camera.position.copy(position.current);
@@ -622,6 +785,12 @@ function MovementRig({ onStateChange }) {
     }
 
     const handleKeyDown = (event) => {
+      if (
+        gl.xr.isPresenting ||
+        /INPUT|TEXTAREA|SELECT|BUTTON/.test(event.target.tagName) ||
+        event.target.isContentEditable
+      )
+        return;
       if (["KeyW", "ArrowUp"].includes(event.code))
         keyState.current.forward = true;
       if (["KeyS", "ArrowDown"].includes(event.code))
@@ -634,7 +803,7 @@ function MovementRig({ onStateChange }) {
       if (event.code === "KeyR") {
         position.current.copy(INITIAL_POSITION);
         yaw.current = 0;
-        pitch.current = -0.28;
+        pitch.current = -0.06;
       }
 
       if (
@@ -665,6 +834,7 @@ function MovementRig({ onStateChange }) {
     };
 
     const handlePointerDown = (event) => {
+      if (gl.xr.isPresenting) return;
       pointer.current.active = true;
       pointer.current.x = event.clientX;
       pointer.current.y = event.clientY;
@@ -689,6 +859,12 @@ function MovementRig({ onStateChange }) {
     };
 
     const handleContextMenu = (event) => event.preventDefault();
+    const clearInput = () => {
+      keyState.current = {};
+      pointer.current.active = false;
+    };
+    window.addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", clearInput);
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
@@ -699,6 +875,8 @@ function MovementRig({ onStateChange }) {
     gl.domElement.addEventListener("contextmenu", handleContextMenu);
 
     return () => {
+      window.removeEventListener("blur", clearInput);
+      document.removeEventListener("visibilitychange", clearInput);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
       gl.domElement.removeEventListener("pointerdown", handlePointerDown);
@@ -707,14 +885,15 @@ function MovementRig({ onStateChange }) {
       gl.domElement.removeEventListener("pointerleave", handlePointerUp);
       gl.domElement.removeEventListener("contextmenu", handleContextMenu);
     };
-  }, [camera, gl]);
+  }, [camera, gl, inVR]);
 
   useFrame((_, delta) => {
+    if (inVR || gl.xr.isPresenting) return;
     const moveSpeed = 3.8;
     const forward = new THREE.Vector3(
-      Math.sin(yaw.current),
+      -Math.sin(yaw.current),
       0,
-      Math.cos(yaw.current),
+      -Math.cos(yaw.current),
     );
     const right = new THREE.Vector3(
       Math.cos(yaw.current),
@@ -732,7 +911,9 @@ function MovementRig({ onStateChange }) {
 
     if (desiredDirection.lengthSq() > 0) {
       desiredDirection.normalize();
-      const movement = desiredDirection.multiplyScalar(moveSpeed * delta);
+      const movement = desiredDirection.multiplyScalar(
+        moveSpeed * Math.min(delta, 0.05),
+      );
       nextPosition.add(movement);
     }
 
@@ -753,7 +934,11 @@ function MovementRig({ onStateChange }) {
       clampedZ,
     );
 
-    if (!collidesWithObstacle(boundedPosition.x, boundedPosition.z)) {
+    const staysOnPlatform = Math.hypot(boundedPosition.x, boundedPosition.z) <= 9.7;
+    if (
+      staysOnPlatform &&
+      !collidesWithObstacle(boundedPosition.x, boundedPosition.z)
+    ) {
       position.current.copy(boundedPosition);
     }
 
@@ -763,13 +948,18 @@ function MovementRig({ onStateChange }) {
       camera.rotation.x = pitch.current;
     }
 
-    onStateChange?.({
+    const report = {
       x: Number(position.current.x.toFixed(2)),
       y: PLAYER_HEIGHT,
       z: Number(position.current.z.toFixed(2)),
       yaw: Number(yaw.current.toFixed(3)),
       pitch: Number(pitch.current.toFixed(3)),
-    });
+    };
+    const signature = JSON.stringify(report);
+    if (signature !== lastReport.current) {
+      lastReport.current = signature;
+      onStateChange?.(report);
+    }
   });
 
   return null;
@@ -779,35 +969,50 @@ export default function VirtualLabScene({
   onStateChange,
   selectedId,
   onSelect,
+  onReady,
 }) {
   return (
     <Canvas
+      onCreated={() => onReady?.()}
+      fallback={
+        <p className="notice">
+          3D rendering is not available. Enable browser graphics acceleration
+          and reload.
+        </p>
+      }
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, 1.5]}
       camera={{ position: [0, PLAYER_HEIGHT, 8.5], fov: 42 }}
       style={{ width: "100%", height: "100%" }}
     >
-      <color attach="background" args={["#dfead8"]} />
-      <fog attach="fog" args={["#dfead8", 18, 34]} />
+      <color attach="background" args={["#071f25"]} />
+      <fog attach="fog" args={["#071f25", 17, 32]} />
 
-      <ambientLight intensity={0.9} />
+      <hemisphereLight args={["#8dd8df", "#071f25", 1.15]} />
+      <ambientLight intensity={0.48} />
       <directionalLight
         castShadow
-        position={[9, 12, 4]}
-        intensity={1.7}
+        position={[7, 11, 7]}
+        intensity={1.35}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-8, 5, -4]} intensity={0.8} color="#dbeeff" />
-      <pointLight position={[8, 5, 8]} intensity={0.7} color="#fff4dd" />
+      <pointLight position={[-8, 4, -5]} intensity={0.45} color="#b8e7ef" />
+      <pointLight position={[8, 4, 5]} intensity={0.4} color="#ffe8b5" />
 
       <XR store={xrStore}>
+        <XROrigin position={[0, 0, 6.3]} />
         <MovementRig onStateChange={onStateChange} />
+        <VRInspectionPanel
+          equipment={LAB_EQUIPMENT.find((item) => item.id === selectedId)}
+          onClear={() => onSelect(null)}
+        />
         <LabEnvironment selectedId={selectedId} onSelect={onSelect} />
       </XR>
       <ContactShadows
         position={[0, -0.02, 0]}
-        opacity={0.28}
+        frames={1}
+        opacity={0.2}
         scale={28}
         blur={2.3}
         far={18}

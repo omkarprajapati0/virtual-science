@@ -1,4 +1,13 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+
+const experimentPaths = {
+  pendulum: "/virtual-lab/pendulum",
+  "ohms-law": "/virtual-lab/ohms-law",
+  refraction: "/virtual-lab/refraction",
+  titration: "/virtual-lab/titration",
+};
+
 export default function ExperimentDialog({ experiment, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -19,7 +28,7 @@ export default function ExperimentDialog({ experiment, onClose }) {
         {experiment && (
           <>
             <div className="dialog-top">
-              <span className="badge">Planned experiment</span>
+              <span className="badge">Interactive experiment</span>
               <button
                 type="button"
                 className="close-button"
@@ -39,16 +48,25 @@ export default function ExperimentDialog({ experiment, onClose }) {
             <h3>Equipment</h3>
             <p>{experiment.equipment}</p>
             <div className="notice">
-              This is an overview only. Interactive experiments will be added in
-              later phases, starting with Simple Pendulum.
+              Ready to explore? Open the activity to adjust variables, observe
+              the simulation, and test your understanding.
             </div>
-            <button
-              className="button"
-              type="button"
-              onClick={() => ref.current.close()}
-            >
-              Back to exploring
-            </button>
+            <div className="dialog-actions">
+              <Link
+                className="button"
+                to={experimentPaths[experiment.id]}
+                onClick={() => ref.current.close()}
+              >
+                Perform activity <span aria-hidden="true">↗</span>
+              </Link>
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => ref.current.close()}
+              >
+                Back to exploring
+              </button>
+            </div>
           </>
         )}
       </div>

@@ -1,65 +1,69 @@
-import { useState } from "react";
-import EquipmentInteractionPanel from "../components/EquipmentInteractionPanel.jsx";
-import VirtualLabScene from "../components/VirtualLabScene.jsx";
-import WebXRControls from "../components/WebXRControls.jsx";
+import { Link, useSearchParams } from "react-router-dom";
+import { experiments } from "../data/experiments.js";
+import { electronicsPracticals, electronicsProjects, sciencePracticals } from "../data/activityCatalog.js";
+import { engineeringProjects } from "../data/engineeringProjects.js";
+
+const activityPaths = {
+  pendulum: "/virtual-lab/pendulum",
+  "ohms-law": "/virtual-lab/ohms-law",
+  refraction: "/virtual-lab/refraction",
+  titration: "/virtual-lab/titration",
+};
+
+const activityIcons = { pendulum: "↔", "ohms-law": "Ω", refraction: "△", titration: "⚗" };
+
+const hubActivities = [
+  ...experiments.map((activity) => ({ ...activity, path: activityPaths[activity.id], icon: activityIcons[activity.id] })),
+  ...sciencePracticals.map((activity) => ({ ...activity, path: `/virtual-lab/activity/${activity.id}` })),
+  ...electronicsProjects.map((activity) => ({ ...activity, subject: "Electronics", path: `/virtual-lab/electronics/${activity.id}` })),
+  ...electronicsPracticals.map((activity) => ({ ...activity, subject: "Electronics", path: `/virtual-lab/electronics-bench/${activity.id}` })),
+  ...engineeringProjects.map((activity) => ({ ...activity, subject: activity.department, path: `/virtual-lab/engineering/${activity.id}` })),
+];
+
+const subjects = ["All", "Physics", "Chemistry", "Electronics", "Telecommunication", "Mechanical", "Computer Science", "Civil"];
 
 export default function VirtualLabPage() {
-  const [playerState, setPlayerState] = useState({
-    x: 0,
-    y: 1.7,
-    z: 8.5,
-    yaw: 0,
-    pitch: -0.28,
-  });
-  const [selectedEquipment, setSelectedEquipment] = useState(null);
-
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSubject = searchParams.get("subject");
+  const subject = subjects.includes(requestedSubject) ? requestedSubject : "All";
+  const selectSubject = (label) => {
+    setSearchParams(label === "All" ? {} : { subject: label }, { replace: true });
+  };
+  const activities = subject === "All" ? hubActivities : hubActivities.filter((activity) => activity.subject === subject);
   return (
-    <section className="section container virtual-lab-page">
-      <div className="virtual-lab-header">
+    <section className="section container activity-hub-page">
+      <header className="activity-hub-header">
         <div>
-          <p className="eyebrow">PHASE 14</p>
-          <h1>Virtual Science Laboratory</h1>
+          <p className="eyebrow">INTERACTIVE SCIENCE ACTIVITIES</p>
+          <h1>Choose an experiment and start learning.</h1>
+          <p className="muted activity-hub-intro">Explore science practicals, electronics, communication systems, machines, algorithms, and civil engineering models. Every activity runs directly in your browser.</p>
         </div>
-        <div className="virtual-lab-badge">Desktop + optional VR</div>
+        <span className="virtual-lab-badge">Desktop learning hub</span>
+      </header>
+
+      <div className="activity-filter-row" role="tablist" aria-label="Filter activities by subject">
+        {subjects.map((label) => <button key={label} type="button" role="tab" aria-selected={subject === label} className={subject === label ? "activity-filter active" : "activity-filter"} onClick={() => selectSubject(label)}>{label}</button>)}
+        <span>{activities.length} activities</span>
       </div>
 
-      <p className="muted lab-intro">
-        Explore on desktop with keyboard and mouse, or enter VR when your
-        browser and headset support WebXR. Point at or click equipment to
-        inspect it.
-      </p>
-
-      <div className="lab-controls-panel" aria-label="Laboratory controls">
-        <span>Move: W A S D / Arrow keys</span>
-        <span>Look: drag mouse</span>
-        <span>Reset: R</span>
-        <span>Inspect: point or click an object</span>
-        <span>VR: Enter VR when supported</span>
-      </div>
-      <WebXRControls />
-
-      <div className="lab-status-panel" aria-live="polite">
-        <span>x: {playerState.x}</span>
-        <span>y: {playerState.y}</span>
-        <span>z: {playerState.z}</span>
-        <span>yaw: {playerState.yaw}</span>
-        <span>pitch: {playerState.pitch}</span>
+      <div className="activity-hub-grid">
+        {activities.map((experiment, index) => (
+          <article className={`activity-hub-card ${experiment.tone}`} key={experiment.id}>
+            <div className="activity-card-top"><span className="activity-number">0{index + 1}</span><span className="activity-ready">Ready to start</span></div>
+            <div className="activity-hub-icon" aria-hidden="true">{experiment.icon || activityIcons[experiment.id] || "✦"}</div>
+            <div className="card-meta"><span>{experiment.subject} · {experiment.category}</span><span>{experiment.duration}</span></div>
+            <h2>{experiment.title}</h2>
+            <p>{experiment.description}</p>
+            <p className="small muted"><strong>Objective:</strong> {experiment.objective}</p>
+            <Link className="button full-width" to={experiment.path}>Perform activity <span aria-hidden="true">↗</span></Link>
+          </article>
+        ))}
       </div>
 
-      <div
-        className="virtual-lab-shell"
-        aria-label="Interactive 3D laboratory scene"
-      >
-        <VirtualLabScene
-          onStateChange={setPlayerState}
-          selectedId={selectedEquipment?.id}
-          onSelect={setSelectedEquipment}
-        />
-      </div>
-      <EquipmentInteractionPanel
-        equipment={selectedEquipment}
-        onClear={() => setSelectedEquipment(null)}
-      />
+      <section className="activity-hub-note notice">
+        <div><strong>How it works</strong><p>Choose an experiment, follow the guided controls, then take its quiz to save your progress.</p></div>
+        <Link className="text-button" to="/dashboard">View my progress ↗</Link>
+      </section>
     </section>
   );
 }

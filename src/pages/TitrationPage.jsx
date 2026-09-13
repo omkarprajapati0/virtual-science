@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ExperimentWorkspace from "../components/ExperimentWorkspace.jsx";
 import TitrationSimulation from "../components/TitrationSimulation.jsx";
 import QuizLaunchButton from "../components/QuizLaunchButton.jsx";
@@ -14,9 +14,25 @@ export default function TitrationPage() {
   const [volume, setVolume] = useState(0);
   const [concentration, setConcentration] = useState(0.1);
   const [dripping, setDripping] = useState(false);
+  const [autoDripping, setAutoDripping] = useState(false);
   const pH = calculateTitrationPh(volume);
   const solutionColor = getIndicatorColor(volume);
   const endpointDistance = Math.abs(volume - TITRATION_ENDPOINT);
+  const endpointReached = endpointDistance <= 0.3;
+
+  useEffect(() => {
+    if (!autoDripping) return undefined;
+    const timer = window.setInterval(() => {
+      setDripping(true);
+      setVolume((value) => {
+        const next = Math.min(50, Number((value + concentration).toFixed(2)));
+        if (next >= 50) setAutoDripping(false);
+        return next;
+      });
+      window.setTimeout(() => setDripping(false), 180);
+    }, 420);
+    return () => window.clearInterval(timer);
+  }, [autoDripping, concentration]);
 
   const addDrop = () => {
     setDripping(true);
@@ -36,7 +52,7 @@ export default function TitrationPage() {
           <h2 id="titration-controls-title">Deliver the titrant</h2>
         </div>
         <span className="control-state">
-          {endpointDistance <= 1 ? "Endpoint zone" : "Before endpoint"}
+          {volume > 25.3 ? "Endpoint passed" : endpointReached ? "Endpoint zone" : autoDripping ? "Titrant flowing" : "Before endpoint"}
         </span>
       </div>
       <div className="control-grid">
@@ -71,12 +87,15 @@ export default function TitrationPage() {
       </div>
       <div className="experiment-action-row">
         <button className="button" type="button" onClick={addDrop}>
-          Add drop
+          Add one drop
+        </button>
+        <button className="button button-secondary" type="button" onClick={() => setAutoDripping((value) => !value)}>
+          {autoDripping ? "Pause flow" : "Start slow flow"}
         </button>
         <button
           className="button button-secondary"
           type="button"
-          onClick={() => setVolume(0)}
+          onClick={() => { setVolume(0); setAutoDripping(false); setDripping(false); }}
         >
           Reset solution
         </button>
@@ -93,7 +112,7 @@ export default function TitrationPage() {
           <span className="experiment-label">Live values</span>
           <h2 id="titration-values-title">Solution state</h2>
         </div>
-        <span className="gravity-note">Indicator active</span>
+        <span className="gravity-note">Phenolphthalein active</span>
       </div>
       <div className="live-values-grid live-values-grid-three">
         <div>
@@ -113,16 +132,18 @@ export default function TitrationPage() {
   );
   const result = (
     <section
-      className={`experiment-result ${endpointDistance <= 1 ? "experiment-result-complete" : ""}`}
+      className={`experiment-result ${endpointReached ? "experiment-result-complete" : ""}`}
       aria-live="polite"
     >
       <div>
         <span className="experiment-label">Result</span>
         <h2>
-          {endpointDistance <= 1 ? "Endpoint detected" : "Continue titration"}
+          {volume > 25.3 ? "Endpoint overshot" : endpointReached ? "Endpoint detected" : "Continue titration"}
         </h2>
         <p>
-          {endpointDistance <= 1
+          {volume > 25.3
+            ? "Too much titrant was added. Reset and approach the endpoint using smaller drops."
+            : endpointReached
             ? "The indicator is changing color near neutralization."
             : "Add titrant and watch the pH and indicator color move toward the endpoint."}
         </p>
@@ -148,8 +169,8 @@ export default function TitrationPage() {
       theory={
         <>
           <p>
-            As titrant is added, the solution moves toward neutralization. The
-            indicator changes color near the endpoint.
+            As titrant is added, the solution moves toward neutralization.
+            Phenolphthalein develops a persistent pale pink color at the endpoint.
           </p>
           <div className="experiment-formula">
             Endpoint ≈ {TITRATION_ENDPOINT} mL
@@ -159,7 +180,7 @@ export default function TitrationPage() {
           </p>
         </>
       }
-      equipment="Burette, flask, indicator, acid solution, and base titrant."
+      equipment="50 mL burette, conical flask, phenolphthalein indicator, acid solution, and base titrant."
       procedure={[
         "Choose a drop size.",
         "Add titrant with the burette control.",
@@ -170,7 +191,8 @@ export default function TitrationPage() {
         <TitrationSimulation
           volume={volume}
           solutionColor={solutionColor}
-          dripping={dripping}
+          dripping={dripping || autoDripping}
+          pH={pH}
         />
       }
       controls={controls}

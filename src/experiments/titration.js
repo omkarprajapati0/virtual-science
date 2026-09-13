@@ -8,8 +8,8 @@ export function calculateTitrationPh(volume, endpoint = TITRATION_ENDPOINT) {
 }
 
 export function getIndicatorColor(volume, endpoint = TITRATION_ENDPOINT) {
-  const distance = Math.abs(volume - endpoint);
-  if (distance <= 1) return "#9b5b9b";
-  if (volume < endpoint) return "#e58a83";
-  return "#7b79c8";
+  const distance = volume - endpoint;
+  if (distance < -0.3) return "#d9eff1";
+  if (distance <= 0.3) return "#efb4c3";
+  return "#d9688b";
 }

@@ -103,7 +103,7 @@ export default function AdminPage() {
     <section className="section container admin-page">
       <header className="admin-header">
         <div>
-          <p className="eyebrow">PHASE 13 / ADMIN</p>
+          <p className="eyebrow">ADMIN / MANAGEMENT</p>
           <h1>Teacher dashboard</h1>
           <p className="muted">
             Manage experiment content and review student learning activity.
