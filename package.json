@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:network": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "server": "node server/server.js",
@@ -14,7 +15,11 @@
     "db:read-experiments": "node server/scripts/readExperiments.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "test:logic": "node --test tests/experiment-calculations.test.js tests/science-practicals.test.js",
-    "test:api": "node --test --test-concurrency=1 tests/api.integration.test.js"
+    "test:api": "node --test --test-concurrency=1 tests/api.integration.test.js",
+    "mobile:start": "npm --prefix mobile start",
+    "mobile:android": "npm --prefix mobile run android",
+    "mobile:ios": "npm --prefix mobile run ios",
+    "mobile:export": "npm --prefix mobile run export:android"
   },
   "engines": {
     "node": ">=22.12.0"

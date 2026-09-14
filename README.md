@@ -51,6 +51,13 @@ Installed:
 
 Application code uses JavaScript and React state; XR session state is managed through the XR library’s store.
 
+Native mobile foundation:
+
+- React Native 0.86.3
+- Expo SDK 57
+- React 19.2.3
+- JavaScript and native `StyleSheet` components
+
 ## Architecture
 
 Planned data flow:
@@ -422,6 +429,14 @@ Manual UI verification:
 ## Next Steps
 
 Phase 15 stops here. Phase 16 is deployment and final presentation polish; start it only after instruction. Before presenting VR on hardware, complete the headset checklist below.
+
+### React Native companion app
+
+A separate Expo application now lives in `mobile/`. It renders the complete responsive Virtual Science Lab inside a native shell, so the app and website use the same pages, experiments, simulations, quizzes, progress, and administration features. Run the website with `npm run dev:network`, then run Expo with `npm run mobile:start`. See `mobile/README.md` for local-network and production URL configuration.
+
+The locally compiled Android demonstration package is available as `Virtual-Science-Lab.apk`. It targets Android SDK 36, supports Android 7.0 and newer, and is debug-signed for direct installation outside the Play Store.
+
+The public frontend is deployed through GitHub Pages at `https://omkarprajapati0.github.io/virtual-science/`. The Android app uses this HTTPS address, so it no longer depends on the development computer or local Wi-Fi. Pushes to `main` redeploy through `.github/workflows/deploy-pages.yml`.
 
 Detailed audit performed on 2026-09-13:
 
