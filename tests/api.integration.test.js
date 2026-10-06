@@ -24,6 +24,7 @@ let disconnectDatabase;
 let Experiment;
 let Progress;
 let User;
+const fixtureIds = [];
 
 async function api(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, options);
@@ -48,6 +49,12 @@ before(async () => {
   ({ default: Progress } = await import("../server/models/Progress.js"));
   ({ default: User } = await import("../server/models/User.js"));
   await connectDatabase();
+  // Isolated fixtures make this suite independent of a manually seeded catalog.
+  const { experiments: fixtures } = await import("../src/data/experiments.js");
+  for (const [index, fixture] of fixtures.slice(0, 4).entries()) {
+    const doc = await Experiment.create({ ...fixture, id: `test-fixture-${runId}-${index}` });
+    fixtureIds.push(doc._id);
+  }
   const admin = await User.create({
     name: "Phase 15 Admin",
     email: emails.admin,
@@ -64,8 +71,9 @@ before(async () => {
 after(async () => {
   await Progress.deleteMany({ user: { $in: createdUserIds } });
   await Experiment.deleteOne({ id: experimentId });
+  await Experiment.deleteMany({ _id: { $in: fixtureIds } });
   await User.deleteMany({ email: { $in: Object.values(emails) } });
-  await new Promise((resolve) => server.close(resolve));
+  if (server) await new Promise((resolve) => server.close(resolve));
   await disconnectDatabase();
 });
 
@@ -77,7 +85,7 @@ test("health and public experiment endpoints respond", async () => {
   const experiments = await api("/experiments");
   assert.equal(experiments.status, 200);
   assert.ok(experiments.body.data.length >= 4);
-  seededExperimentId = experiments.body.data[0].id;
+  seededExperimentId = experiments.body.data.find(item => item.id.startsWith(`test-fixture-${runId}-`)).id;
   assert.equal((await api(`/experiments/${seededExperimentId}`)).status, 200);
   assert.equal((await api("/experiments/missing")).status, 404);
 });

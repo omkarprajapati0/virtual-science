@@ -10,13 +10,13 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer navigation">
           <Link to="/#about">About the project</Link>
-          <Link to="/#subjects">Subjects</Link>
+          <Link to="/subjects">Subjects</Link>
           <Link to="/dashboard">Student dashboard</Link>
         </nav>
       </div>
       <div className="container footer-bottom">
         <span>Virtual Science Lab · A college engineering project</span>
-        <span>Made for curious minds. Desktop first.</span>
+        <span>Made for curious minds. Learn anywhere.</span>
       </div>
     </footer>
   );

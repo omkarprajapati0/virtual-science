@@ -19,11 +19,11 @@ export default function AccountLayout({ title, description, children }) {
           reactions.
         </p>
         <Link to="/dashboard" className="text-button">
-          Explore the dashboard preview ↗
+          Open your dashboard ↗
         </Link>
       </aside>
       <section className="account-panel">
-        <span className="badge">Account UI preview</span>
+        <span className="badge">YOUR LEARNING ACCOUNT</span>
         <h1>{title}</h1>
         <p className="muted">{description}</p>
         {children}

@@ -1,10 +1,13 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Platform, Pressable, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, BackHandler, Platform, Pressable, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
 import { WebView } from "react-native-webview";
 
 const publicWebsiteUrl = "https://omkarprajapati0.github.io/virtual-science/";
 const websiteUrl = process.env.EXPO_PUBLIC_WEB_APP_URL || publicWebsiteUrl;
+const appUrl = `${websiteUrl.split("#")[0]}#/dashboard`;
 
 function LoadingScreen() {
   return <View style={styles.centered}><View style={styles.mark}><Text style={styles.markText}>V</Text></View><Text style={styles.title}>Virtual Science Lab</Text><ActivityIndicator color="#173f35" size="large" /><Text style={styles.message}>Preparing your laboratory…</Text></View>;
@@ -29,17 +32,45 @@ function NativeWebsite() {
     return () => subscription.remove();
   }, [canGoBack]);
 
+  async function handleReport(event) {
+    let requestId;
+    try {
+      if (new URL(event.nativeEvent.url).origin !== new URL(websiteUrl).origin) return;
+      const message = JSON.parse(event.nativeEvent.data);
+      if (message.type !== "progress-report") return;
+      requestId = message.requestId;
+      if (typeof requestId !== "string" || !/^[a-zA-Z0-9-]{12,80}$/.test(requestId)) return;
+      if (typeof message.base64 !== "string" || message.base64.length > 12_000_000 || !/^[A-Za-z0-9+/=]+$/.test(message.base64) || !message.base64.startsWith("JVBER")) throw new Error("Invalid PDF report.");
+      const filename = `progress-report-${Date.now()}.pdf`;
+      if (!message.share && Platform.OS === "android") {
+        const permission = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) throw new Error("Save cancelled. Choose a folder to download your report.");
+        const uri = await FileSystem.StorageAccessFramework.createFileAsync(permission.directoryUri, filename, "application/pdf");
+        await FileSystem.writeAsStringAsync(uri, message.base64, { encoding: FileSystem.EncodingType.Base64 });
+      } else {
+        const uri = FileSystem.cacheDirectory + filename;
+        await FileSystem.writeAsStringAsync(uri, message.base64, { encoding: FileSystem.EncodingType.Base64 });
+        if (!(await Sharing.isAvailableAsync())) throw new Error("Sharing is unavailable on this device.");
+        await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: message.share ? "Share progress report" : "Save progress report to Files" });
+      }
+      webView.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('native-report-result', {detail:${JSON.stringify({ requestId })}})); true;`);
+    } catch (error) {
+      if (requestId) webView.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('native-report-result', {detail:${JSON.stringify({requestId, error:error.message})}})); true;`);
+      else Alert.alert("Report unavailable", "Please try again.");
+    }
+  }
+
   if (failed) return <ErrorScreen onRetry={() => { setFailed(false); setReloadKey((value) => value + 1); }} />;
 
-  return <WebView key={reloadKey} ref={webView} source={{ uri: websiteUrl }} style={styles.webView} startInLoadingState renderLoading={() => <LoadingScreen />} onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)} onError={() => setFailed(true)} onHttpError={({ nativeEvent }) => { if (nativeEvent.statusCode >= 400) setFailed(true); }} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} setSupportMultipleWindows={false} mixedContentMode="compatibility" />;
+  return <WebView key={reloadKey} ref={webView} source={{ uri: appUrl }} onMessage={handleReport} injectedJavaScriptBeforeContentLoaded={"window.__nativeReportBridge = true; true;"} onShouldStartLoadWithRequest={(request) => { if (request.url === "about:blank") return true; try { if (new URL(request.url).origin === new URL(websiteUrl).origin) return true; } catch {} if (/^(https?:|mailto:)/.test(request.url)) Linking.openURL(request.url).catch(() => Alert.alert("Cannot open link", "No compatible app is available.")); return false; }} style={styles.webView} startInLoadingState renderLoading={() => <LoadingScreen />} onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)} onError={() => setFailed(true)} onHttpError={({ nativeEvent }) => { if (nativeEvent.statusCode >= 400) setFailed(true); }} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} setSupportMultipleWindows={false} mixedContentMode="never" />;
 }
 
 export default function App() {
-  return <SafeAreaView style={styles.app}><StatusBar style="light" backgroundColor="#171816" translucent={false} /><NativeWebsite /></SafeAreaView>;
+  return <SafeAreaView style={styles.app}><StatusBar style="dark" backgroundColor="#f7f8f2" translucent={false} /><NativeWebsite /></SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  app: { flex: 1, paddingTop: Platform.OS === "android" ? (NativeStatusBar.currentHeight || 24) + 10 : 0, backgroundColor: "#171816" }, webView: { flex: 1, backgroundColor: "#f8faf5" },
+  app: { flex: 1, paddingTop: Platform.OS === "android" ? (NativeStatusBar.currentHeight || 24) : 0, backgroundColor: "#f7f8f2" }, webView: { flex: 1, backgroundColor: "#f8faf5" },
   centered: { ...StyleSheet.absoluteFillObject, paddingHorizontal: 30, alignItems: "center", justifyContent: "center", backgroundColor: "#f8faf5" },
   mark: { width: 62, height: 68, marginBottom: 20, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#173f35" },
   markText: { color: "#cae59a", fontSize: 42, fontFamily: "serif", fontWeight: "800" },

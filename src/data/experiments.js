@@ -4,6 +4,7 @@ export const experiments = [
     title: "Simple Pendulum",
     subject: "Physics",
     category: "Mechanics",
+    symbol: "↔",
 
     tone: "sage",
     duration: "15 min",

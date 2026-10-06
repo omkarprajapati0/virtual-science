@@ -19,6 +19,7 @@ function formatDate(value) {
 }
 
 export default function AdminPage() {
+  const [learningStudents, setLearningStudents] = useState([]);
   const [experiments, setExperiments] = useState([]);
   const [students, setStudents] = useState([]);
   const [progress, setProgress] = useState([]);
@@ -47,6 +48,7 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    apiRequest("/learning/students").then(({data}) => setLearningStudents(data)).catch(e => setError(e.message));
     loadAdminData().catch((loadError) => setError(loadError.message));
   }, []);
 
@@ -119,6 +121,10 @@ export default function AdminPage() {
           {error || message}
         </p>
       )}
+      <section className="admin-panel">
+        <h2>Subject learning performance</h2>
+        <div className="admin-table-wrap"><table><thead><tr><th>Student</th><th>Attempts</th><th>Quiz average</th><th>Test average</th><th>Topics complete</th><th>Needs practice</th></tr></thead><tbody>{learningStudents.map(student => <tr key={student._id}><th>{student.name}<br/><small>{student.email}</small></th><td>{student.attemptCount}</td><td>{student.quizScore === null ? "Not assessed" : `${student.quizScore}%`}</td><td>{student.testScore === null ? "Not assessed" : `${student.testScore}%`}</td><td>{student.progress}%</td><td>{student.subjects.filter(s => s.strength === "Needs practice").map(s => s.short).join(", ") || "None identified"}</td></tr>)}</tbody></table></div>
+      </section>
       <section className="admin-panel">
         <div className="admin-section-heading">
           <div>

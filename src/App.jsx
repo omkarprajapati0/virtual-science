@@ -4,6 +4,9 @@ import AppLayout from "../layouts/AppLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AdminRoute from "./components/AdminRoute.jsx";
 
+const SubjectsPage = lazy(() => import("./pages/SubjectsPage.jsx"));
+const ProgressPage = lazy(() => import("./pages/ProgressPage.jsx"));
+const AssessmentPage = lazy(() => import("./pages/AssessmentPage.jsx"));
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
@@ -36,6 +39,12 @@ export default function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="subjects" element={<SubjectsPage />} />
+          <Route path="subjects/:courseId" element={<SubjectsPage />} />
+          <Route path="subjects/:courseId/:topicId" element={<SubjectsPage />} />
+          <Route path="progress" element={<ProgressPage />} />
+          <Route path="assessment/:courseId/:kind" element={<AssessmentPage />} />
+          <Route path="assessment/:courseId/:kind/:topicId" element={<AssessmentPage />} />
         </Route>
         <Route element={<AdminRoute />}>
           <Route path="admin" element={<AdminPage />} />

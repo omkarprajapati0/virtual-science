@@ -1,3 +1,4 @@
+import {submissionId} from "./submissionId.js";
 import {jsPDF} from 'jspdf';
 const ascii=value=>String(value).normalize('NFKD').replace(/[^\x20-\x7E]/g,'?');
 const score=value=>value===null?'Not assessed':`${value}%`;
@@ -20,7 +21,7 @@ export function buildProgressReport(user,data){
 export async function exportProgressReport(user,data,share=false){
  const doc=buildProgressReport(user,data);const filename=`progress-report-${new Date().toISOString().slice(0,10)}.pdf`;
  if(window.ReactNativeWebView&&window.__nativeReportBridge){
-  const requestId=crypto.randomUUID();
+  const requestId=submissionId();
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{window.removeEventListener('native-report-result',receive);reject(new Error('No response from the mobile report handler. Please try again.'));},120000);function receive(event){if(event.detail?.requestId!==requestId)return;clearTimeout(timer);window.removeEventListener('native-report-result',receive);event.detail.error?reject(new Error(event.detail.error)):resolve();}window.addEventListener('native-report-result',receive);window.ReactNativeWebView.postMessage(JSON.stringify({type:'progress-report',requestId,filename,share,base64:doc.output('datauristring').split(',')[1]}));});
   return share?'Share sheet closed. Delivery depends on the app you selected.':'Report saved or exported through your device.';
  }

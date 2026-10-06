@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { apiRequest } from "../lib/api.js";
 import { saveToken } from "../lib/authStorage.js";
 export default function AccountForm({ mode }) {
   const register = mode === "register";
   const navigate = useNavigate();
+  const location = useLocation();
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const form = event.currentTarget;
     if (register && !form.elements.name.value.trim()) {
       setMessage("Please enter your name.");
@@ -23,6 +26,7 @@ export default function AccountForm({ mode }) {
       return;
     }
     setMessage("");
+    setBusy(true);
     try {
       const payload = {
         email: form.elements.email.value,
@@ -42,11 +46,11 @@ export default function AccountForm({ mode }) {
         setMessage(result.data.message);
       } else {
         saveToken(result.data.token);
-        navigate("/dashboard", { replace: true });
+        navigate(location.state?.from || "/dashboard", { replace: true });
       }
     } catch (error) {
       setMessage(error.message);
-    }
+    } finally { setBusy(false); }
   }
   return (
     <form onSubmit={submit} onInput={() => setMessage("")}>
@@ -129,7 +133,7 @@ export default function AccountForm({ mode }) {
         Your account is handled securely by the API. Passwords are never stored
         in plain text.
       </p>
-      <button type="submit" className="button full-width">
+      <button type="submit" disabled={busy} className="button full-width">
         {register ? "Create account" : "Log in"}{" "}
         <span aria-hidden="true">↗</span>
       </button>

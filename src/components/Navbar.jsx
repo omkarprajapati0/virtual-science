@@ -52,10 +52,12 @@ export default function Navbar() {
           className={open ? "navigation is-open" : "navigation"}
           onClick={() => setOpen(false)}
         >
-          <Link to="/#about">About</Link>
-          <Link to="/#features">Features</Link>
-          <Link to="/#experiments">Experiments</Link>
+
+
+
           <NavLink to="/dashboard">Dashboard</NavLink>
+          <NavLink to="/subjects">Subjects</NavLink>
+          <NavLink to="/progress">Progress</NavLink>
           <NavLink to="/virtual-lab">Virtual Lab</NavLink>
           {authenticated && isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {authenticated ? (
