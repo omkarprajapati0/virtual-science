@@ -1,0 +1,10 @@
+import mongoose from 'mongoose';
+const {Schema}=mongoose;
+const attempt=new Schema({user:{type:Schema.Types.ObjectId,ref:'User',required:true,index:true},requestId:{type:String,required:true},courseId:{type:String,required:true},topicId:String,kind:{type:String,enum:['quiz','test'],required:true},answers:Schema.Types.Mixed,marks:Number,total:Number,percentage:Number},{timestamps:true});
+attempt.index({user:1,requestId:1},{unique:true});
+export const Attempt=mongoose.model('LearningAttempt',attempt);
+const topic=new Schema({user:{type:Schema.Types.ObjectId,ref:'User',required:true},topicId:{type:String,required:true}},{timestamps:true});
+topic.index({user:1,topicId:1},{unique:true});
+export const TopicCompletion=mongoose.model('TopicCompletion',topic);
+const contact=new Schema({user:{type:Schema.Types.ObjectId,ref:'User',required:true,index:true},name:{type:String,required:true,maxLength:80},email:{type:String,required:true,maxLength:254}},{timestamps:true});
+export const ReportContact=mongoose.model('ReportContact',contact);
