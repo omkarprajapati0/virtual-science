@@ -1,0 +1,87 @@
+/* Only the DT/DTM practical workspace uses these visual surfaces. */
+.enhanced-practical { --lab-mint: #94edc5; padding: 30px; overflow: hidden; }
+.enhanced-practical .lab-intro { align-items: flex-start; }
+.enhanced-practical .lab-intro h2 { margin: 4px 0 0; font-size: 28px; letter-spacing: -.8px; }
+.enhanced-practical .lab-intro-copy { color: #76877b; font-size: 14px; max-width: 640px; margin: 14px 0 24px; }
+.live-lab-badge { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: #eaf5e9; color: #436b48; border: 1px solid #d6e9cf; border-radius: 20px; padding: 8px 11px; font-size: 10px; font-weight: 700; }
+.live-lab-badge > span { width: 6px; height: 6px; border-radius: 50%; background: #609f68; box-shadow: 0 0 0 3px #609f681a; }
+.practical-visual { --visual-accent: #95ecc6; --visual-bg: #102e2c; background: var(--visual-bg); border: 1px solid #2f514b; border-radius: 22px; color: #e8f5ed; box-shadow: 0 14px 32px #163b331a; overflow: hidden; position: relative; isolation: isolate; }
+.practical-visual.processor-theme { --visual-accent: #c5b8fd; --visual-bg: #23263e; border-color: #434760; }
+.practical-visual > .processor-visual, .practical-visual > .digital-circuit-visual { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.visual-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #ffffff12; background: #ffffff04; }
+.visual-toolbar > span { display: flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 700; letter-spacing: 1.8px; color: #bed0c7; }
+.visual-toolbar-dot { background: var(--visual-accent); width: 5px; height: 5px; border-radius: 50%; }
+.practical-visual .motion-control { appearance: none; font: inherit; font-size: 10px; color: #c8d9d0; border: 1px solid #ffffff25; border-radius: 8px; background: #ffffff07; padding: 9px 11px; cursor: pointer; min-height: 44px; }
+.practical-visual button:focus-visible { outline-color: var(--visual-accent); }
+.practical-visual .motion-control:disabled { cursor: default; }
+.practical-visual[data-motion="off"] *, .practical-visual[data-motion="off"] *::before, .practical-visual[data-motion="off"] *::after { animation-play-state: paused !important; transition-duration: 0s !important; }
+.visual-input-error { display: grid; align-content: center; justify-items: center; padding: 30px; min-height: 280px; text-align: center; background-image: radial-gradient(#ffffff12 1px, transparent 1px); background-size: 20px 20px; }
+.visual-input-error > span { display: grid; place-items: center; width: 65px; height: 65px; border: 1px solid #9692bf44; border-radius: 18px; color: #c5b8fd; font-size: 35px; margin-bottom: 15px; }
+.visual-input-error h3 { color: #e6e1ff; font-size: 20px; }
+.visual-input-error p { color: #bcb9cf; max-width: 340px; font-size: 13px; }
+.clock-controls { padding: 16px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid #ffffff12; background: #00000010; }
+.clock-controls button { border: 1px solid #91cdb544; border-radius: 11px; color: #d7eee2; background: #ffffff09; padding: 11px 16px; font-family: inherit; font-weight: 600; font-size: 12px; cursor: pointer; min-height: 44px; }
+.clock-controls button[aria-pressed="true"] { background: #b8e4a3; color: #18372d; border-color: #b8e4a3; }
+.clock-controls span { color: #9bbaad; font-size: 10px; margin-left: auto; }
+.lab-control-heading { display: flex; align-items: center; gap: 12px; margin: 28px 0 18px; }
+.lab-step-index { display: grid; place-items: center; width: 30px; height: 30px; background: #eff3e9; color: #758b68; font-size: 10px; font-weight: 750; border: 1px solid #dfe7d8; border-radius: 9px; }
+.lab-control-heading h3 { font-size: 15px; margin: 0; color: #325340; }
+.lab-control-heading p { font-size: 11px; color: #8a9587; margin: 2px 0 0; }
+.enhanced-practical .lab-inputs { padding: 0; margin: 0 0 26px; gap: 14px; }
+.enhanced-practical .bit-row { gap: 12px; }
+.enhanced-practical .bit-switch { padding: 12px 16px; display: grid; gap: 3px; min-width: 104px; text-align: left; cursor: pointer; transition: background .18s, border-color .18s; }
+.enhanced-practical .bit-switch strong { font: 700 25px ui-monospace, monospace; margin: 4px 0; }
+.enhanced-practical .bit-switch > span { font-size: 8px; letter-spacing: 1.5px; opacity: .7; }
+.enhanced-practical .bit-switch.on { background: #21533f; box-shadow: 0 4px 12px #21533f15; }
+.enhanced-practical .lab-outputs > div { background: #f4f6ef; border: 1px solid #e5ebdc; border-radius: 13px; }
+.enhanced-practical .lab-outputs { margin-bottom: 0; }
+.enhanced-practical .action-row { margin-top: 24px; }
+.lab-model-note { padding-top: 18px; border-top: 1px solid #e7ebdf; font-size: 10px; color: #8a9484; margin: 22px 0 0; }
+.observation-count { display: inline-grid; place-items: center; width: 21px; height: 21px; font-size: 10px; border-radius: 6px; background: #eaf0e2; margin-left: 5px; }
+.visual-observation-row { display: flex; gap: 12px; background: #f7f9f3; border-radius: 11px; margin: 10px 0; padding: 13px; }
+.visual-observation-row > span { font-size: 11px; color: #8a9b7b; padding-top: 3px; }
+.visual-observation-row div { min-width: 0; }
+.visual-observation-row p { margin: 0 0 6px; font-size: 12px; }
+.visual-observation-row small { display: block; font-size: 10px; color: #8a9383; overflow-wrap: anywhere; }
+.practical-study-details > summary { display: flex; gap: 14px; align-items: center; cursor: pointer; list-style: none; }
+.practical-study-details > summary::-webkit-details-marker { display: none; }
+.practical-study-details > summary::after { content: '+'; font-size: 24px; color: #719260; margin-left: auto; }
+.practical-study-details[open] > summary::after { content: '−'; }
+.practical-study-details summary h2 { font-size: 20px; margin: 0; }
+.practical-study-details summary p { font-size: 12px; color: #829278; margin: 3px 0 0; }
+.practical-study-details .study-content { margin-top: 22px; border-top: 1px solid #e7eddf; padding-top: 12px; }
+.practical-study-details .study-icon { width: 40px; height: 43px; background: #eff3e8; border-radius: 12px; display: grid; place-items: center; color: #749565; flex-shrink: 0; }
+.practical-study-details .study-icon svg { width: 21px; }
+@media (max-width: 760px) {
+  .enhanced-practical { padding: 20px 16px; }
+  .enhanced-practical .lab-intro h2 { font-size: 23px; }
+  .enhanced-practical .lab-intro-copy { font-size: 12px; margin: 12px 0 18px; }
+  .live-lab-badge { font-size: 8px; padding: 7px 8px; gap: 5px; margin-top: 3px; }
+  .live-lab-badge > span { width: 4px; height: 4px; }
+  .practical-visual { border-radius: 16px; margin: 0 -3px; }
+  .visual-toolbar { padding: 10px 12px; gap: 6px; }
+  .visual-toolbar > span { font-size: 8px; letter-spacing: 1px; }
+  .practical-visual .motion-control { font-size: 9px; padding: 7px 9px; }
+  .clock-controls { padding: 12px; gap: 9px; }
+  .clock-controls button { flex: 1; padding: 10px 9px; min-width: 100px; font-size: 11px; }
+  .clock-controls span { margin: 0; flex-basis: 100%; text-align: center; font-size: 9px; }
+  .lab-control-heading { margin: 24px 0 16px; gap: 9px; }
+  .lab-control-heading h3 { font-size: 14px; }
+  .lab-control-heading p { font-size: 10px; }
+  .enhanced-practical .bit-row { gap: 8px; }
+  .enhanced-practical .bit-switch { flex: 1; min-width: 72px; padding: 11px; font-size: 11px; }
+  .enhanced-practical .bit-switch strong { font-size: 22px; }
+  .enhanced-practical .lab-outputs { gap: 8px; }
+  .enhanced-practical .lab-outputs > div { padding: 13px 11px; }
+  .lab-model-note { font-size: 9px; }
+  .practical-study-details { padding: 19px; }
+  .practical-study-details summary h2 { font-size: 18px; }
+  .practical-study-details summary p { font-size: 10px; }
+}
+@media (max-width: 359px) {
+  .enhanced-practical .live-lab-badge { display: none; }
+  .enhanced-practical .lab-outputs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practical-visual *, .practical-visual *::before, .practical-visual *::after { animation: none !important; transition: none !important; }
+}

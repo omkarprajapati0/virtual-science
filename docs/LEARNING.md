@@ -14,6 +14,14 @@ The shared web app supplies the Expo WebView UI. The new authenticated flow is:
 - Existing science/engineering simulations remain available under **Lab**. Their older progress records remain in the existing dashboard/API and teacher reports. The new subject charts and downloadable report cover DT/DTM assessments.
 - AIML, WMC and Cyber Security were treated as examples, not added as fabricated syllabus content.
 
+## Practical visuals
+
+All 33 DT/DTM practicals have responsive visual workbenches. Digital diagrams show input switches, high/low paths, truth tables, segment displays, selected MUX channels, stored bits, recent state traces and weighted DAC contributions. Clocked circuits support single pulses and a one-second automatic clock; transparent and SR latches respond directly to their inputs.
+
+Processor diagrams offer Play/Pause, Next step and Reset. Array operations also offer Finish and scroll through every input byte. Traces cover address formation, arithmetic and flags, BCD conversion, multiply/divide registers, comparisons, insertion sorting, memory copying, counting, shifts and carry rotation. Sixteen-bit displays wrap into two byte rows on narrow phones. Motion pauses when the page is hidden and respects reduced-motion preferences; manual stepping remains available.
+
+Theories and methods are expandable below each workbench. Observations remain session-only; existing topic completion and assessment persistence are unchanged. These web updates appear in the existing testing APK after reopening it while the local server is running.
+
 ## Persistence and scoring
 
 Existing JWT login and MongoDB accounts are reused. New collections are `learningattempts`, `topiccompletions`, and `reportcontacts`. No student result is stored as a shared browser-only value.

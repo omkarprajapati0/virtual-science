@@ -1,5 +1,5 @@
 export const gate=(name,a,b)=>({AND:a&b,OR:a|b,NOT:1-a,XOR:a^b,XNOR:1-(a^b),NAND:1-(a&b),NOR:1-(a|b)})[name];
-export function digitalOutput(kind,{a=0,b=0,c=0,word=0,other=0,select=0,q=0,mode='left',serial=0,ref=5}={}){
+export function digitalOutput(kind,{a=0,b=0,c=0,word=0,other=0,select=0,q=0,mode='left',serial=0,ref=5,channels=8}={}){
  switch(kind){
  case 'gates':case 'universal':case 'basic-universal':case 'exclusive':return Object.fromEntries((kind==='universal'?['NAND','NOR']:kind==='exclusive'?['XOR','XNOR']:['AND','OR','NOT','XOR','XNOR']).map(n=>[n,gate(n,a,b)]));
  case 'demorgan':return {'NOT(A AND B)':1-(a&b),'NOT A OR NOT B':(1-a)|(1-b),'NOT(A OR B)':1-(a|b),'NOT A AND NOT B':(1-a)&(1-b)};
@@ -8,8 +8,8 @@ export function digitalOutput(kind,{a=0,b=0,c=0,word=0,other=0,select=0,q=0,mode
  case 'subtractor':return {'Half difference':a^b,'Half borrow':a<b?1:0,'Full difference':(a-b-c+4)%2,'Full borrow':a-b-c<0?1:0};
  case 'decoder':return {'Decimal digit':word<=9?word:'Invalid BCD','Segments a–g (1 = lit)':word<=9?['1111110','0110000','1101101','1111001','0110011','1011011','1011111','1110000','1111111','1111011'][word]:'Undefined'};
  case 'comparator':return {'A > B':+(word>other),'A = B':+(word===other),'A < B':+(word<other)};
- case 'mux':case 'mux-demux':return {'Selected input':`D${select}`,'MUX output':(word>>select)&1,...(kind==='mux-demux'?{'DEMUX outputs':Array.from({length:8},(_,i)=>i===select?a:0).join(' ')}:{})};
- case 'demux':return {'Selected output':`Y${select}`,'Y0 … Y7':Array.from({length:8},(_,i)=>i===select?a:0).join(' ')};
+ case 'mux':case 'mux-demux':return {'Selected input':`D${select}`,'MUX output':(word>>select)&1,...(kind==='mux-demux'?{'DEMUX outputs':Array.from({length:channels},(_,i)=>i===select?a:0).join(' ')}:{})};
+ case 'demux':return {'Selected output':`Y${select}`,[`Y0 … Y${channels-1}`]:Array.from({length:channels},(_,i)=>i===select?a:0).join(' ')};
  case 'rs':return {Q:a&&b?'Forbidden (S=R=1)':a?1:b?0:q};
  case 'jk':return {'Q after clock':a&&b?1-q:a?1:b?0:q};
  case 'dt-flip':return {'D: Q after clock':a,'T: Q after clock':a?1-q:q};
