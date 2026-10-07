@@ -1,6 +1,6 @@
-# Virtual Science Lab Mobile
+# LabVerse Mobile
 
-The Expo React Native app presents the complete existing Virtual Science Lab website inside a native application shell. It uses the same landing page, accounts, dashboard, experiment catalog, simulations, quizzes, progress, admin tools, and responsive design instead of maintaining a reduced duplicate implementation.
+The Expo React Native app presents the complete existing LabVerse website inside a native application shell. It uses the same landing page, accounts, dashboard, experiment catalog, simulations, quizzes, progress, admin tools, and responsive design instead of maintaining a reduced duplicate implementation.
 
 ## Development
 

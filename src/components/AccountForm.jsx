@@ -41,13 +41,14 @@ export default function AccountForm({ mode }) {
         },
       );
 
-      if (register) {
-        form.reset();
-        setMessage(result.data.message);
-      } else {
+      if (result.data?.token) {
         saveToken(result.data.token);
         const next = location.state?.from;
         navigate(typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard", { replace: true });
+      } else if (register) {
+        navigate('/login', { replace: true });
+      } else {
+        throw new Error('Login could not be completed. Please try again.');
       }
     } catch (error) {
       setMessage(error.message);

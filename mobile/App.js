@@ -10,7 +10,7 @@ const websiteUrl = process.env.EXPO_PUBLIC_WEB_APP_URL || publicWebsiteUrl;
 const appUrl = `${websiteUrl.split("#")[0]}#/dashboard`;
 
 function LoadingScreen() {
-  return <View style={styles.centered}><View style={styles.mark}><Text style={styles.markText}>V</Text></View><Text style={styles.title}>Virtual Science Lab</Text><ActivityIndicator color="#173f35" size="large" /><Text style={styles.message}>Preparing your laboratory…</Text></View>;
+  return <View style={styles.centered}><View style={styles.mark}><Text style={styles.markText}>L</Text></View><Text style={styles.title}>LabVerse</Text><ActivityIndicator color="#173f35" size="large" /><Text style={styles.message}>Preparing your laboratory…</Text></View>;
 }
 
 function ErrorScreen({ onRetry }) {

@@ -11,7 +11,7 @@ export default function App() {
       <StatusBar style="dark" />
       {createElement("iframe", {
         src: websiteUrl,
-        title: "Virtual Science Lab",
+        title: "LabVerse",
         style: { border: 0, width: "100%", height: "100%" },
       })}
     </SafeAreaView>

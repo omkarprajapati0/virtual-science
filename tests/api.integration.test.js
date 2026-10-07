@@ -119,6 +119,10 @@ test("authentication hashes passwords, rejects duplicates, and protects sessions
   assert.equal(registration.status, 201);
   assert.equal(registration.body.data.user.role, "student");
   createdUserIds.push(registration.body.data.user.id);
+  assert.equal(typeof registration.body.data.token, 'string');
+  const registeredSession = await api('/auth/me', {headers:{Authorization:`Bearer ${registration.body.data.token}`}});
+  assert.equal(registeredSession.status, 200);
+  assert.equal(registeredSession.body.data.user.email, emails.student);
 
   const stored = await User.findById(registration.body.data.user.id).select("+passwordHash");
   assert.notEqual(stored.passwordHash, password);

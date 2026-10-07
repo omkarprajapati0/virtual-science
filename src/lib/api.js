@@ -4,6 +4,9 @@ const API_BASE_URL =
   (import.meta.env?.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 
 export async function apiRequest(path, options = {}) {
+  if (typeof window !== 'undefined' && window.location?.hostname?.endsWith('.github.io') && !/^https:\/\//.test(API_BASE_URL)) {
+    throw new Error('Accounts are not connected on this website yet. Use the updated app link provided by the app owner.');
+  }
   const { timeoutMs = 30000, signal, ...requestOptions } = options;
   const headers = new Headers(options.headers || {});
   headers.set("content-type", "application/json");
@@ -38,7 +41,9 @@ export async function apiRequest(path, options = {}) {
     } catch (error) {
       if (signal?.aborted) throw error;
       if (timedOut) throw new Error("The server took too long to respond. Please try again.");
-      throw new Error("The app could not read the server response. Please try again; the API may be unavailable.");
+      throw new Error(response.status === 502 || response.status === 503 || response.status === 504
+        ? 'The account server is temporarily unavailable. Please wait a moment and try again.'
+        : 'The app reached a website instead of the account server. Please use the updated app link or contact the app owner.');
     }
     if (!response.ok) {
       const error = new Error(typeof body?.error === "string" ? body.error : `The server could not complete this request (${response.status}). Please try again.`);

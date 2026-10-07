@@ -10,10 +10,10 @@ export default function AppLayout() {
       "/login": "Log in",
       "/register": "Create an account",
       "/dashboard": "Dashboard preview",
-      "/virtual-lab": "Virtual Science Laboratory",
+      "/virtual-lab": "LabVerseoratory",
       "/virtual-lab/pendulum": "Simple Pendulum Experiment",
     };
-    document.title = `${titles[pathname] || "Page not found"} | Virtual Science Lab`;
+    document.title = `${titles[pathname] || "Page not found"} | LabVerse`;
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);

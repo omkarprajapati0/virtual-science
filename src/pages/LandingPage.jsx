@@ -113,7 +113,7 @@ export default function LandingPage() {
             More understanding.
           </h2>
           <p className="muted">
-            Virtual Science Lab is a college project with a simple goal: make
+            LabVerse is a college project with a simple goal: make
             practical science more accessible. We're building a browser-based
             space where students can explore scientific ideas through guided
             experiments.

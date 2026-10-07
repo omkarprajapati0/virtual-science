@@ -28,7 +28,7 @@ export default function App() {
     <Suspense
       fallback={
         <main className="route-loading" role="status" aria-live="polite">
-          Loading Virtual Science Lab…
+          Loading LabVerse…
         </main>
       }
     >

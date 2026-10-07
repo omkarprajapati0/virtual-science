@@ -62,7 +62,8 @@ export async function register(request, response) {
       success: true,
       data: {
         user: publicUser(user),
-        message: "Registration successful. You can now log in.",
+        token: createToken(user),
+        message: "Your account is ready.",
       },
     });
 }

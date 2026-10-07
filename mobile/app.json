@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Virtual Science Lab",
+    "name": "LabVerse",
     "slug": "virtual-science-lab",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "platforms": [
       "ios",
       "android",
@@ -29,7 +29,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png"

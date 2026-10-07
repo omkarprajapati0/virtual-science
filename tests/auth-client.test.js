@@ -15,7 +15,18 @@ test('network failures and HTML responses do not delete the saved login', async 
   setup(); globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
   await assert.rejects(apiRequest('/auth/me'), /Cannot connect/); assert.equal(getToken(), 'saved-session');
   globalThis.fetch = async () => new Response('<html>not an API</html>', {status:200});
-  await assert.rejects(apiRequest('/auth/me'), /could not read/); assert.equal(getToken(), 'saved-session');
+  await assert.rejects(apiRequest('/auth/me'), /instead of the account server/); assert.equal(getToken(), 'saved-session');
+});
+test('an unconfigured Pages build does not send account credentials to the static host', async () => {
+  setup(); window.location = {hostname:'omkarprajapati0.github.io'};
+  let called = false; globalThis.fetch = async () => {called = true; throw new Error('Must not send');};
+  await assert.rejects(apiRequest('/auth/register', {method:'POST',body:JSON.stringify({password:'test-only-password'})}), /Accounts are not connected/);
+  assert.equal(called,false); assert.equal(getToken(),'saved-session');
+});
+test('temporary gateway errors preserve the session and explain retrying', async () => {
+  setup(); globalThis.fetch = async () => new Response('<html>Unavailable</html>', {status:503});
+  await assert.rejects(apiRequest('/auth/me'), /temporarily unavailable/);
+  assert.equal(getToken(),'saved-session');
 });
 test('only an authenticated 401 invalidates the matching current session', async () => {
   setup(); globalThis.fetch = async () => new Response(JSON.stringify({ success:false,error:'Token expired' }), {status:401});

@@ -15,7 +15,7 @@ export default function Footer() {
         </nav>
       </div>
       <div className="container footer-bottom">
-        <span>Virtual Science Lab · A college engineering project</span>
+        <span>LabVerse · A college engineering project</span>
         <span>Made for curious minds. Learn anywhere.</span>
       </div>
     </footer>
