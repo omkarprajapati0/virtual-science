@@ -20,7 +20,8 @@
     "mobile:android": "npm --prefix mobile run android",
     "mobile:ios": "npm --prefix mobile run ios",
     "mobile:export": "npm --prefix mobile run export:android",
-    "start": "node server/server.js"
+    "start": "node server/server.js",
+    "start:local": "npm run build && node scripts/start-local.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

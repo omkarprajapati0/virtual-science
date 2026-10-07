@@ -36,7 +36,7 @@ Saved contacts belong to the logged-in account. **Compose email** opens a draft 
 2. Run `npm run server`, then `npm run dev:network`.
 3. Configure `mobile/.env` with `EXPO_PUBLIC_WEB_APP_URL` set to the Vite network URL, then run `npm run mobile:start`.
 4. For production, deploy both the web UI and Express API. Build the web UI with `VITE_API_BASE_URL=https://your-api.example/api`, allow the web origin in API `CORS_ORIGIN`, and set the native website URL to the deployed UI.
-5. Rebuild the native binary after adding `expo-file-system` and `expo-sharing`. The previously supplied APK does **not** include the new native report bridge. `npm run mobile:export` verifies bundling; it does not create an installable APK.
+5. The updated testing APK is `Virtual-Science-Lab-1.1.0-testing.apk`; see [installation notes](ANDROID-INSTALL.md). It includes the report bridge and uses this computer on the same Wi-Fi. `npm run mobile:export` verifies JavaScript bundling; it does not create an installable APK.
 
 If macOS AirPlay occupies port 5000, set API `PORT=5055` and run Vite with `VITE_API_PROXY_TARGET=http://localhost:5055` (or set `VITE_API_BASE_URL` and the corresponding API CORS origin).
 
@@ -47,3 +47,7 @@ If macOS AirPlay occupies port 5000, set API `PORT=5055` and run Vite with `VITE
 - `npm run mobile:export`: Expo Android JavaScript bundle.
 - Report QA: generate a long sample report and inspect rendered pages for pagination and clipping.
 - Physical-device checks still needed: Android folder picker/share targets, iOS Save to Files, keyboard/safe-area behavior, and app links on the deployed origin.
+
+## Login and science quiz fixes
+
+Science quizzes now load from authenticated `/api/quizzes` endpoints and save immutable server-graded `quizattempts`. The old `/api/progress` POST accepts answers and a submission ID; client-supplied scores are ignored. Startup fills missing catalog entries without deleting data. Login survives temporary network failures, and quiz drafts are scoped to each account in session storage.

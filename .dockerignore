@@ -1,0 +1,11 @@
+node_modules
+mobile
+.git
+dist
+tmp
+*.apk
+.env
+.env.*
+server/.env
+server/.env.*
+server/.local

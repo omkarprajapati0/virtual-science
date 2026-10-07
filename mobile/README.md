@@ -44,8 +44,8 @@ cd mobile
 npx eas-cli build --platform android --profile preview
 ```
 
-A locally compiled demonstration APK is also available at the repository root as `Virtual-Science-Lab.apk`. It is signed with the Android debug certificate for direct installation and uses the configured development website URL. Start `npm run dev:network` before opening this build.
+The current testing build is `Virtual-Science-Lab-1.1.0-testing.apk` at the repository root. See [Android installation notes](../docs/ANDROID-INSTALL.md). It uses the combined local website/API at port 5056 and requires the phone and computer on the same Wi-Fi. Start `npm run start:local` at the root before opening it. The older `Virtual-Science-Lab.apk` is retained for reference.
 
 ## Student learning update
 
-See [learning documentation](../docs/LEARNING.md) for the 33 syllabus practicals, assessments, reports, database behavior and deployment steps. Rebuild the APK/IPA to include the native PDF download/share bridge; the old demonstration APK does not contain it.
+See [learning documentation](../docs/LEARNING.md) for the 33 syllabus practicals, assessments, reports, database behavior and deployment steps. The 1.1.0 testing APK includes the native PDF download/share bridge.
