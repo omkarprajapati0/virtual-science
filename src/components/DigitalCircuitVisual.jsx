@@ -110,7 +110,7 @@ function ExclusiveNandConstruction({ name, a, b }) {
     <text className="dcv-nand-result" x={x + width / 2} y={y + 44} textAnchor="middle">{label} = {value}</text>
   </g>;
   return <>
-    <SvgBoard label={`${name} constructed from ${inverted ? 'five' : 'four'} NAND gates`} description={`A=${a} and B=${b}. Gate 1: N = A NAND B = ${n}. Gate 2: P = A NAND N = ${p}. Gate 3: R = B NAND N = ${r}. Gate 4: X = P NAND R = ${xor}, the XOR result.${inverted ? ` Gate 5 has both inputs tied to X: Y = X NAND X = ${result}, the XNOR result.` : ` Output Y = ${result}.`} All signal values are shown in the gate blocks.`} height={inverted ? 551 : 432}>
+    <SvgBoard label={`${name} constructed from ${inverted ? 'five' : 'four'} NAND gates`} description={`A=${a} and B=${b}. Gate 1: N = A NAND B = ${n}. Gate 2: P = A NAND N = ${p}. Gate 3: R = B NAND N = ${r}. Gate 4: X = P NAND R = ${xor}, the XOR result.${inverted ? ` Gate 5 has both inputs tied to X: Y = X NAND X = ${result}, the XNOR result.` : ` Output Y = ${result}.`} All signal values are shown in the gate blocks.`} height={inverted ? 556 : 442}>
       <Wire d="M 60 40 V 96 H 133 M 60 28 H 26 V 220 H 49" high={a} />
       <Wire d="M 300 40 V 115 H 227 M 300 28 H 334 V 220 H 311" high={b} />
       <Wire d="M 180 141 V 165 H 117 V 194 M 180 165 H 243 V 194" high={n} />
