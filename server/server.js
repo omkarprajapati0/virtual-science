@@ -1,3 +1,4 @@
+import { ensureExperimentCatalog } from "./services/seedCatalog.js";
 import app from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
@@ -7,6 +8,7 @@ const server = await (async () => {
     if (!env.jwtSecret)
       throw new Error("JWT_SECRET is required to start the API");
     await connectDatabase();
+    await ensureExperimentCatalog();
     return app.listen(env.port, () => {
       console.log(`Virtual Science Lab API listening on port ${env.port}`);
     });

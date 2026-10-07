@@ -39,6 +39,7 @@ export default function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="quiz/:experimentId" element={<QuizPage />} />
           <Route path="subjects" element={<SubjectsPage />} />
           <Route path="subjects/:courseId" element={<SubjectsPage />} />
           <Route path="subjects/:courseId/:topicId" element={<SubjectsPage />} />
@@ -58,7 +59,6 @@ export default function App() {
         <Route path="virtual-lab/ohms-law" element={<OhmsLawPage />} />
         <Route path="virtual-lab/refraction" element={<RefractionPage />} />
         <Route path="virtual-lab/titration" element={<TitrationPage />} />
-        <Route path="quiz/:experimentId" element={<QuizPage />} />
         <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

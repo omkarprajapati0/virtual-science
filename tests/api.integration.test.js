@@ -23,6 +23,8 @@ let connectDatabase;
 let disconnectDatabase;
 let Experiment;
 let Progress;
+let QuizAttempt;
+let fixtureQuestions;
 let User;
 const fixtureIds = [];
 
@@ -48,11 +50,15 @@ before(async () => {
   ({ default: Experiment } = await import("../server/models/Experiment.js"));
   ({ default: Progress } = await import("../server/models/Progress.js"));
   ({ default: User } = await import("../server/models/User.js"));
+  ({ default: QuizAttempt } = await import("../server/models/QuizAttempt.js"));
   await connectDatabase();
+  await QuizAttempt.init();
   // Isolated fixtures make this suite independent of a manually seeded catalog.
   const { experiments: fixtures } = await import("../src/data/experiments.js");
+  const { quizQuestions } = await import("../src/data/quizQuestions.js");
+  fixtureQuestions = quizQuestions.pendulum.questions;
   for (const [index, fixture] of fixtures.slice(0, 4).entries()) {
-    const doc = await Experiment.create({ ...fixture, id: `test-fixture-${runId}-${index}` });
+    const doc = await Experiment.create({ ...fixture, id: `test-fixture-${runId}-${index}`, quiz: { questions: quizQuestions[fixture.id].questions } });
     fixtureIds.push(doc._id);
   }
   const admin = await User.create({
@@ -70,6 +76,7 @@ before(async () => {
 
 after(async () => {
   await Progress.deleteMany({ user: { $in: createdUserIds } });
+  await QuizAttempt.deleteMany({ user: { $in: createdUserIds } });
   await Experiment.deleteOne({ id: experimentId });
   await Experiment.deleteMany({ _id: { $in: fixtureIds } });
   await User.deleteMany({ email: { $in: Object.values(emails) } });
@@ -85,9 +92,10 @@ test("health and public experiment endpoints respond", async () => {
   const experiments = await api("/experiments");
   assert.equal(experiments.status, 200);
   assert.ok(experiments.body.data.length >= 4);
-  seededExperimentId = experiments.body.data.find(item => item.id.startsWith(`test-fixture-${runId}-`)).id;
+  seededExperimentId = `test-fixture-${runId}-0`;
   assert.equal((await api(`/experiments/${seededExperimentId}`)).status, 200);
   assert.equal((await api("/experiments/missing")).status, 404);
+  assert.ok(experiments.body.data.every(item => item.quiz.questions.every(q => !("answer" in q))));
 });
 
 test("invalid JSON and registration input return 400", async () => {
@@ -148,15 +156,22 @@ test("progress validates scores, increments attempts, and remains user-specific"
     400,
   );
   assert.equal(
-    (await api("/progress", json("POST", { experimentId: "missing", score: 50 }, studentToken))).status,
+    (await api("/progress", json("POST", { experimentId: "missing", requestId: `missing-${runId}`, answers: {} }, studentToken))).status,
     404,
   );
 
-  for (const score of [80, 100]) {
-    assert.equal(
-      (await api("/progress", json("POST", { experimentId: seededExperimentId, score }, studentToken))).status,
-      201,
-    );
+  const quiz = await api(`/quizzes/${seededExperimentId}`, { headers: { Authorization: `Bearer ${studentToken}` } });
+  assert.equal(quiz.status, 200);
+  assert.ok(quiz.body.data.questions.every(q => !("answer" in q)));
+  for (const [attempt, correct] of [[1, 2], [2, 4]]) {
+    const answers = Object.fromEntries(fixtureQuestions.map((q, i) => [q.id, i < correct ? q.answer : (q.answer + 1) % q.options.length]));
+    const payload = { experimentId: seededExperimentId, requestId: `science-${runId}-${attempt}`, answers, score: 0 };
+    const saved = await api("/progress", json("POST", payload, studentToken));
+    assert.equal(saved.status, 201);
+    assert.equal(saved.body.data.attempt.percentage, correct / 4 * 100);
+    const duplicate = await api(`/quizzes/${seededExperimentId}/attempts`, json("POST", payload, studentToken));
+    assert.equal(duplicate.status, 201);
+    assert.equal(duplicate.body.data.attempt._id, saved.body.data.attempt._id);
   }
   const dashboard = await api("/progress/dashboard", {
     headers: { Authorization: `Bearer ${studentToken}` },
@@ -218,7 +233,8 @@ test("admin CRUD supports partial updates and reports omit password hashes", asy
   );
 });
 
-test("unfinished and unknown routes fail in a controlled way", async () => {
-  assert.equal((await api("/quizzes")).status, 501);
+test("quiz routes require authentication and unknown routes return 404", async () => {
+  assert.equal((await api("/quizzes")).status, 401);
+  assert.equal((await api("/quizzes", { headers: { Authorization: `Bearer ${studentToken}` } })).status, 200);
   assert.equal((await api("/definitely-missing")).status, 404);
 });

@@ -21,6 +21,8 @@ const progressSchema = new mongoose.Schema(
     completionPercent: { type: Number, min: 0, max: 100, default: 0 },
     quizScore: { type: Number, min: 0, max: 100, default: null },
     attempts: { type: Number, min: 0, default: 0 },
+    legacyAttempts: { type: Number, min: 0, default: 0 },
+    attemptsMigrated: { type: Boolean, default: false },
     lastAttemptAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
   },

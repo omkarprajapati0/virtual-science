@@ -19,7 +19,8 @@
     "mobile:start": "npm --prefix mobile start",
     "mobile:android": "npm --prefix mobile run android",
     "mobile:ios": "npm --prefix mobile run ios",
-    "mobile:export": "npm --prefix mobile run export:android"
+    "mobile:export": "npm --prefix mobile run export:android",
+    "start": "node server/server.js"
   },
   "engines": {
     "node": ">=22.12.0"

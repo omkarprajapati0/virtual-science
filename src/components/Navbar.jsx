@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../lib/api.js";
-import { clearToken, getToken } from "../lib/authStorage.js";
+import { clearToken, getToken, subscribeAuth } from "../lib/authStorage.js";
 import Brand from "./Brand.jsx";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -11,27 +11,34 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let controller;
+    let active = true;
+    let version = 0;
     const syncAuth = () => {
-      setAuthenticated(Boolean(getToken()));
-      if (!getToken()) setIsAdmin(false);
+      const requestVersion = ++version;
+      controller?.abort();
+      const token = getToken();
+      setAuthenticated(Boolean(token));
+      setIsAdmin(false);
+      if (!token) return;
+      controller = new AbortController();
+      apiRequest("/auth/me", { signal: controller.signal })
+        .then(({ data }) => {
+          if (active && version === requestVersion) setIsAdmin(data?.user?.role === "admin");
+        })
+        .catch(() => {
+          if (active && version === requestVersion) setIsAdmin(false);
+        });
     };
-    window.addEventListener("auth-changed", syncAuth);
-    if (getToken())
-      apiRequest("/auth/me")
-        .then(({ data }) => setIsAdmin(data.user.role === "admin"))
-        .catch(() => setIsAdmin(false));
-    return () => window.removeEventListener("auth-changed", syncAuth);
+    const unsubscribe = subscribeAuth(syncAuth);
+    syncAuth();
+    return () => { active = false; controller?.abort(); unsubscribe(); };
   }, []);
 
-  async function logout() {
-    try {
-      if (getToken()) await apiRequest("/auth/logout", { method: "POST" });
-    } catch {
-      // The client still clears its session if the server is unavailable.
-    } finally {
-      clearToken();
-      navigate("/login", { replace: true });
-    }
+  function logout() {
+    if (getToken()) apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+    clearToken();
+    navigate("/login", { replace: true });
   }
   return (
     <header className="site-header">

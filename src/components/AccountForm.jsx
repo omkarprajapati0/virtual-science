@@ -46,7 +46,8 @@ export default function AccountForm({ mode }) {
         setMessage(result.data.message);
       } else {
         saveToken(result.data.token);
-        navigate(location.state?.from || "/dashboard", { replace: true });
+        const next = location.state?.from;
+        navigate(typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard", { replace: true });
       }
     } catch (error) {
       setMessage(error.message);
@@ -87,7 +88,7 @@ export default function AccountForm({ mode }) {
           type="password"
           autoComplete={register ? "new-password" : "current-password"}
           placeholder={
-            register ? "At least 8 characters" : "Enter your password"
+            register ? "8+ characters (max 72 UTF-8 bytes)" : "Enter your password"
           }
           required
           minLength={register ? 8 : undefined}
@@ -130,11 +131,10 @@ export default function AccountForm({ mode }) {
         </>
       )}
       <p id="form-note" className="small muted">
-        Your account is handled securely by the API. Passwords are never stored
-        in plain text.
+        Sign in to save your practicals, quiz results and progress.
       </p>
       <button type="submit" disabled={busy} className="button full-width">
-        {register ? "Create account" : "Log in"}{" "}
+        {busy ? "Please wait…" : register ? "Create account" : "Log in"}{" "}
         <span aria-hidden="true">↗</span>
       </button>
       <p role="status" className={message ? "form-message" : "sr-only"}>

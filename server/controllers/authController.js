@@ -33,16 +33,16 @@ export async function register(request, response) {
   const normalizedEmail =
     typeof email === "string" ? email.trim().toLowerCase() : "";
 
-  if (!name?.trim() || name.trim().length > 100)
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100)
     throw validationError("A valid name is required");
   if (!emailPattern.test(normalizedEmail) || normalizedEmail.length > 254)
     throw validationError("A valid email is required");
   if (
     typeof password !== "string" ||
     password.length < 8 ||
-    password.length > 128
+    Buffer.byteLength(password, "utf8") > 72
   )
-    throw validationError("Password must be 8 to 128 characters");
+    throw validationError("Password must be at least 8 characters and no more than 72 UTF-8 bytes");
   if (await User.exists({ email: normalizedEmail })) {
     const error = new Error("An account with this email already exists");
     error.statusCode = 409;

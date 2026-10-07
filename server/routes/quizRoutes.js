@@ -1,9 +1,9 @@
-import { Router } from "express";
-import { notImplemented } from "../controllers/notImplementedController.js";
-
+import { Router } from 'express';
+import { authenticateToken } from '../middleware/auth.js';
+import { listQuizzes, getQuiz, submitQuiz } from '../controllers/quizController.js';
 const router = Router();
-router.get("/", notImplemented);
-router.get("/:id", notImplemented);
-router.post("/:id/attempts", notImplemented);
-
+router.use(authenticateToken);
+router.get('/', listQuizzes);
+router.get('/:id', getQuiz);
+router.post('/:id/attempts', submitQuiz);
 export default router;

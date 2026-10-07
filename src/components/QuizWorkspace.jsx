@@ -1,140 +1,62 @@
-import { useState } from "react";
-import QuizQuestionCard from "./QuizQuestionCard.jsx";
-import QuizResult from "./QuizResult.jsx";
-import { apiRequest } from "../lib/api.js";
-import { getToken } from "../lib/authStorage.js";
+import { useEffect, useRef, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import QuizQuestionCard from './QuizQuestionCard.jsx';
+import QuizResult from './QuizResult.jsx';
+import { apiRequest } from '../lib/api.js';
+import { readAssessmentDraft, writeAssessmentDraft, removeAssessmentDraft, newAssessmentDraft } from '../lib/assessmentDraft.js';
 
 export default function QuizWorkspace({ quiz, experimentId }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
-  const [saveMessage, setSaveMessage] = useState("");
+  const user = useOutletContext();
+  const key = `science-quiz:${user.id}:${experimentId}`;
+  const [draft, setDraft] = useState(() => readAssessmentDraft(window.sessionStorage, key, quiz.questions));
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [expired, setExpired] = useState(false);
+  const lock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => { if (!result) writeAssessmentDraft(window.sessionStorage, key, draft); }, [key, draft, result]);
+  const { answers, index, pending } = draft;
+  const question = quiz.questions[index];
+  const answered = Object.keys(answers).length;
 
-  const currentQuestion = quiz.questions[currentIndex];
-  const answeredCount = Object.keys(answers).length;
-  const score = quiz.questions.reduce(
-    (total, question) =>
-      total + (answers[question.id] === question.answer ? 1 : 0),
-    0,
-  );
-  const percentage = Math.round((score / quiz.questions.length) * 100);
-  const passed = percentage >= 70;
-
-  const selectAnswer = (answer) => {
-    setAnswers((current) => ({ ...current, [currentQuestion.id]: answer }));
-    setError("");
-  };
-
-  const submitQuiz = async () => {
-    if (answeredCount < quiz.questions.length) {
-      setError(
-        `Answer all ${quiz.questions.length} questions before submitting.`,
-      );
-      return;
-    }
-    setError("");
-    if (getToken()) {
-      try {
-        await apiRequest("/progress", {
-          method: "POST",
-          body: JSON.stringify({
-            experimentId,
-            score: percentage,
-            completed: true,
-          }),
-        });
-        setSaveMessage("Progress saved to your account.");
-      } catch (saveError) {
-        setSaveMessage(saveError.message);
+  async function submit() {
+    if (lock.current) return;
+    if (answered !== quiz.questions.length) { setError('Answer every question before submitting.'); return; }
+    lock.current = true;
+    setBusy(true); setError(''); setExpired(false);
+    const snapshot = { ...draft, pending: true };
+    setDraft(snapshot);
+    writeAssessmentDraft(window.sessionStorage, key, snapshot);
+    try {
+      const { data } = await apiRequest(`/quizzes/${experimentId}/attempts`, { method: 'POST', body: JSON.stringify({ answers: snapshot.answers, requestId: snapshot.requestId }) });
+      removeAssessmentDraft(window.sessionStorage, key);
+      if (mounted.current) setResult(data);
+    } catch (e) {
+      if (mounted.current) {
+        setExpired(e.status === 401);
+        setError(e.status === 401 ? 'Your session expired. Log in again; your answers will be restored.' : `${e.message} Your answers are kept. Retry to confirm this same submission without counting it twice.`);
       }
-    } else {
-      setSaveMessage("Log in to save this result to your progress.");
+    } finally {
+      lock.current = false;
+      if (mounted.current) setBusy(false);
     }
-    setSubmitted(true);
-  };
-
-  const retryQuiz = () => {
-    setAnswers({});
-    setCurrentIndex(0);
-    setSubmitted(false);
-    setError("");
-    setSaveMessage("");
-  };
-
-  if (submitted) {
-    return (
-      <QuizResult
-        score={score}
-        total={quiz.questions.length}
-        percentage={percentage}
-        passed={passed}
-        onRetry={retryQuiz}
-        experimentPath={quiz.experimentPath}
-        saveMessage={saveMessage}
-      />
-    );
   }
-
-  return (
-    <section className="quiz-card" aria-labelledby="quiz-question-title">
-      <div className="quiz-progress-row">
-        <span>
-          Question {currentIndex + 1} of {quiz.questions.length}
-        </span>
-        <span>{answeredCount} answered</span>
-      </div>
-      <QuizQuestionCard
-        question={currentQuestion}
-        questionNumber={currentIndex + 1}
-        selectedAnswer={answers[currentQuestion.id]}
-        onSelect={selectAnswer}
-      />
-      {error && (
-        <p className="quiz-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="quiz-navigation">
-        <button
-          className="button button-secondary"
-          type="button"
-          onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))}
-          disabled={currentIndex === 0}
-        >
-          Previous
-        </button>
-        {currentIndex < quiz.questions.length - 1 ? (
-          <button
-            className="button"
-            type="button"
-            onClick={() =>
-              setCurrentIndex((index) =>
-                Math.min(quiz.questions.length - 1, index + 1),
-              )
-            }
-          >
-            Next
-          </button>
-        ) : (
-          <button className="button" type="button" onClick={submitQuiz}>
-            Submit
-          </button>
-        )}
-      </div>
-      <nav className="quiz-question-nav" aria-label="Quiz questions">
-        {quiz.questions.map((question, index) => (
-          <button
-            className={currentIndex === index ? "quiz-number-active" : ""}
-            type="button"
-            key={question.id}
-            onClick={() => setCurrentIndex(index)}
-            aria-label={`Go to question ${index + 1}`}
-          >
-            {index + 1}
-          </button>
-        ))}
-      </nav>
-    </section>
-  );
+  if (result) return <>
+    <QuizResult score={result.attempt.marks} total={result.attempt.total} percentage={result.attempt.percentage} passed={result.attempt.percentage >= 70} experimentPath={quiz.experimentPath} saveMessage="Result saved to your account." onRetry={() => { setResult(null); setDraft(newAssessmentDraft()); setError(''); }}/>
+    <section className="learning-card"><h2>Answer review</h2>{result.review.map(q => <div className={`answer-review ${q.selected === q.answer ? 'correct' : 'incorrect'}`} key={q.id}><strong>{q.prompt}</strong><p>Your answer: {q.options[q.selected]}</p><p>Correct answer: {q.options[q.answer]}</p></div>)}</section>
+  </>;
+  return <section className="quiz-card" aria-label="Science quiz">
+    <div className="quiz-progress-row"><span>Question {index + 1} of {quiz.questions.length}</span><span>{answered} answered</span></div>
+    <QuizQuestionCard question={question} questionNumber={index + 1} selectedAnswer={answers[question.id]} disabled={busy || pending} onSelect={answer => { setDraft(d => ({ ...d, answers: { ...d.answers, [question.id]: answer } })); setError(''); }}/>
+    {pending && !result && <p className="small muted">Submission started. Answers are locked while this result is confirmed.</p>}
+    {error && <p className="quiz-error" role="alert">{error}</p>}
+    {expired && <Link className="button" to="/login" state={{ from: `/quiz/${experimentId}` }}>Log in and resume</Link>}
+    <div className="quiz-navigation">
+      <button className="button button-secondary" disabled={index === 0 || busy} onClick={() => setDraft(d => ({ ...d, index: d.index - 1 }))}>Previous</button>
+      {index < quiz.questions.length - 1 && !pending ? <button className="button" disabled={busy} onClick={() => setDraft(d => ({ ...d, index: d.index + 1 }))}>Next</button> : <button className="button" disabled={busy} onClick={submit}>{busy ? 'Saving result…' : pending ? 'Retry submission' : 'Submit quiz'}</button>}
+    </div>
+    <nav className="quiz-question-nav" aria-label="Quiz questions">{quiz.questions.map((q, i) => <button type="button" disabled={busy} className={index === i ? 'quiz-number-active' : ''} key={q.id} aria-current={index === i ? 'step' : undefined} aria-label={`Go to question ${i + 1}`} onClick={() => setDraft(d => ({ ...d, index: i }))}>{i + 1}</button>)}</nav>
+  </section>;
 }

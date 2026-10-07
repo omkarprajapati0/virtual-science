@@ -43,11 +43,16 @@ router.put('/topics/:id',async(req,res)=>{
 });
 router.post('/contacts',async(req,res)=>{
  const {name,email}=req.body||{};
- if(typeof name!=='string'||!name.trim()||name.trim().length>80||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw invalid('Enter a contact name and valid email.');
- const contact=await ReportContact.create({user:req.user._id,name:name.trim(),email:email.trim()});
+ const normalizedEmail=typeof email==='string'?email.trim().toLowerCase():'';
+ if(typeof name!=='string'||!name.trim()||name.trim().length>80||normalizedEmail.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))throw invalid('Enter a contact name and valid email.');
+ const contact=await ReportContact.create({user:req.user._id,name:name.trim(),email:normalizedEmail});
  res.status(201).json({success:true,data:contact});
 });
-router.delete('/contacts/:id',async(req,res)=>{await ReportContact.deleteOne({_id:req.params.id,user:req.user._id});res.json({success:true});});
+router.delete('/contacts/:id',async(req,res)=>{
+ if(!/^[a-f0-9]{24}$/i.test(req.params.id))throw invalid('Enter a valid contact ID.');
+ await ReportContact.deleteOne({_id:req.params.id,user:req.user._id});
+ res.json({success:true});
+});
 router.get('/students',authorizeRoles('admin'),async(req,res)=>{
  const [students,attempts,topics]=await Promise.all([User.find({role:'student'}).select('name email').lean(),Attempt.find().select('-answers').lean(),TopicCompletion.find().lean()]);
  res.json({success:true,data:students.map(s=>({...s,...summarizeLearning(attempts.filter(a=>String(a.user)===String(s._id)),topics.filter(t=>String(t.user)===String(s._id)).map(t=>t.topicId))}))});

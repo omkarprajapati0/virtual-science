@@ -3,9 +3,10 @@ export default function QuizQuestionCard({
   questionNumber,
   selectedAnswer,
   onSelect,
+  disabled = false,
 }) {
   return (
-    <fieldset className="quiz-question-card">
+    <fieldset className="quiz-question-card" disabled={disabled}>
       <legend>
         {questionNumber}. {question.prompt}
       </legend>
