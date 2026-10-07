@@ -1,6 +1,6 @@
-# Updated Android testing build
+# LabVerse Android testing build
 
-**File:** `Virtual-Science-Lab-1.1.0-testing.apk` (version 1.1.0, code 3)
+**File:** `LabVerse-1.1.1-testing.apk` (version 1.1.1, code 4)
 
 This APK contains the updated native shell and PDF sharing bridge. It opens the updated app at `http://192.168.0.100:5056/`. The app and login/quiz API are served together from this computer.
 
@@ -9,7 +9,7 @@ This APK contains the updated native shell and PDF sharing bridge. It opens the 
 1. Keep this computer and your Android phone on the same Wi-Fi. Keep MongoDB running.
 2. In the project folder, run `npm run start:local`. This builds the web app and starts the combined website/API on port 5056. A random local session secret is saved privately under `server/.local/` so restarting does not invalidate all logins.
 3. Transfer the APK to your phone and open it. Android may ask you to allow installation from the app used to open the file.
-4. Open Virtual Science Lab. Create an account if needed, then log in and take a quiz.
+4. Open LabVerse. Create an account if needed, then log in and take a quiz.
 
 The local server is already running at the time this build was delivered. If the computer's Wi-Fi address changes, this particular testing APK must be rebuilt with the new address. Your computer must stay on and connected while using it.
 

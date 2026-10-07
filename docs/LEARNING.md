@@ -44,7 +44,7 @@ Saved contacts belong to the logged-in account. **Compose email** opens a draft 
 2. Run `npm run server`, then `npm run dev:network`.
 3. Configure `mobile/.env` with `EXPO_PUBLIC_WEB_APP_URL` set to the Vite network URL, then run `npm run mobile:start`.
 4. For production, deploy both the web UI and Express API. Build the web UI with `VITE_API_BASE_URL=https://your-api.example/api`, allow the web origin in API `CORS_ORIGIN`, and set the native website URL to the deployed UI.
-5. The updated testing APK is `Virtual-Science-Lab-1.1.0-testing.apk`; see [installation notes](ANDROID-INSTALL.md). It includes the report bridge and uses this computer on the same Wi-Fi. `npm run mobile:export` verifies JavaScript bundling; it does not create an installable APK.
+5. The updated testing APK is `LabVerse-1.1.1-testing.apk`; see [installation notes](ANDROID-INSTALL.md). It includes the report bridge and uses this computer on the same Wi-Fi. `npm run mobile:export` verifies JavaScript bundling; it does not create an installable APK.
 
 If macOS AirPlay occupies port 5000, set API `PORT=5055` and run Vite with `VITE_API_PROXY_TARGET=http://localhost:5055` (or set `VITE_API_BASE_URL` and the corresponding API CORS origin).
 

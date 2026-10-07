@@ -4,7 +4,7 @@ The website, Express API and MongoDB database must be available to every student
 
 ## Current local access
 
-Run `npm run start:local`, keep MongoDB running, and use the printed Wi-Fi URL on each phone. Everyone must use the same Wi-Fi and the computer must remain awake. Use `Virtual-Science-Lab-1.1.0-testing.apk`, not the older `Virtual-Science-Lab.apk`. The testing APK is tied to the address documented in [Android installation](ANDROID-INSTALL.md).
+Run `npm run start:local`, keep MongoDB running, and use the printed Wi-Fi URL on each phone. Everyone must use the same Wi-Fi and the computer must remain awake. Use `LabVerse-1.1.1-testing.apk`, not the older `Virtual-Science-Lab.apk`. The testing APK is tied to the address documented in [Android installation](ANDROID-INSTALL.md).
 
 The Vite proxy and default API port now both use 5056. Port 5000 on this computer returns a different service's response, which caused the JSON-reading error. If an existing environment file overrides the port, set `VITE_API_PROXY_TARGET` to that API's actual address and restart Vite.
 

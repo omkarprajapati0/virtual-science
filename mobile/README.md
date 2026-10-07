@@ -44,7 +44,7 @@ cd mobile
 npx eas-cli build --platform android --profile preview
 ```
 
-The current testing build is `Virtual-Science-Lab-1.1.0-testing.apk` at the repository root. See [Android installation notes](../docs/ANDROID-INSTALL.md). It uses the combined local website/API at port 5056 and requires the phone and computer on the same Wi-Fi. Start `npm run start:local` at the root before opening it. The older `Virtual-Science-Lab.apk` is retained for reference.
+The current testing build is `LabVerse-1.1.1-testing.apk` at the repository root. See [Android installation notes](../docs/ANDROID-INSTALL.md). It uses the combined local website/API at port 5056 and requires the phone and computer on the same Wi-Fi. Start `npm run start:local` at the root before opening it. The older `Virtual-Science-Lab.apk` is retained for reference.
 
 ## Student learning update
 

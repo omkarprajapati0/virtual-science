@@ -10,7 +10,7 @@ export default function AppLayout() {
       "/login": "Log in",
       "/register": "Create an account",
       "/dashboard": "Dashboard preview",
-      "/virtual-lab": "LabVerseoratory",
+      "/virtual-lab": "Virtual laboratory",
       "/virtual-lab/pendulum": "Simple Pendulum Experiment",
     };
     document.title = `${titles[pathname] || "Page not found"} | LabVerse`;
