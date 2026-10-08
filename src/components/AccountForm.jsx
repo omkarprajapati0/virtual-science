@@ -138,7 +138,7 @@ export default function AccountForm({ mode }) {
         {busy ? "Please wait…" : register ? "Create account" : "Log in"}{" "}
         <span aria-hidden="true">↗</span>
       </button>
-      <p role="status" className={message ? "form-message" : "sr-only"}>
+      <p role="status" className={message ? "form-message form-error" : "sr-only"}>
         {message}
       </p>
       <p className="form-switch">

@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Linking, BackHandler, Platform, Pressable, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, BackHandler, Platform, Pressable, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet, Text, View, useColorScheme } from "react-native";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { WebView } from "react-native-webview";
@@ -9,15 +9,15 @@ const publicWebsiteUrl = "https://labverse-y1tf.onrender.com/";
 const websiteUrl = process.env.EXPO_PUBLIC_WEB_APP_URL || publicWebsiteUrl;
 const appUrl = `${websiteUrl.split("#")[0]}#/dashboard`;
 
-function LoadingScreen() {
-  return <View style={styles.centered}><View style={styles.mark}><Text style={styles.markText}>L</Text></View><Text style={styles.title}>LabVerse</Text><ActivityIndicator color="#173f35" size="large" /><Text style={styles.message}>Preparing your laboratory…</Text></View>;
+function LoadingScreen({ dark }) {
+  return <View style={[styles.centered, dark && styles.darkBackground]}><View style={styles.mark}><Text style={styles.markText}>L</Text></View><Text style={[styles.title, dark && styles.darkText]}>LabVerse</Text><ActivityIndicator color={dark ? "#cae59a" : "#173f35"} size="large" /><Text style={[styles.message, dark && styles.darkMuted]}>Preparing your laboratory…</Text></View>;
 }
 
-function ErrorScreen({ onRetry }) {
-  return <View style={styles.centered}><Text style={styles.errorCode}>CONNECTION ERROR</Text><Text style={styles.title}>The laboratory could not open.</Text><Text style={styles.message}>Check your internet connection, then try again.</Text><Pressable onPress={onRetry} style={styles.button}><Text style={styles.buttonText}>Try again</Text></Pressable><Text selectable style={styles.url}>{websiteUrl}</Text></View>;
+function ErrorScreen({ onRetry, dark }) {
+  return <View style={[styles.centered, dark && styles.darkBackground]}><Text style={styles.errorCode}>CONNECTION ERROR</Text><Text style={[styles.title, dark && styles.darkText]}>The laboratory could not open.</Text><Text style={[styles.message, dark && styles.darkMuted]}>Check your internet connection, then try again.</Text><Pressable onPress={onRetry} style={styles.button}><Text style={styles.buttonText}>Try again</Text></Pressable><Text selectable style={styles.url}>{websiteUrl}</Text></View>;
 }
 
-function NativeWebsite() {
+function NativeWebsite({ onTheme, dark }) {
   const webView = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -37,6 +37,7 @@ function NativeWebsite() {
     try {
       if (new URL(event.nativeEvent.url).origin !== new URL(websiteUrl).origin) return;
       const message = JSON.parse(event.nativeEvent.data);
+      if (message.type === "theme" && ["light", "dark"].includes(message.theme)) { onTheme(message.theme); return; }
       if (message.type !== "progress-report") return;
       requestId = message.requestId;
       if (typeof requestId !== "string" || !/^[a-zA-Z0-9-]{12,80}$/.test(requestId)) return;
@@ -60,16 +61,21 @@ function NativeWebsite() {
     }
   }
 
-  if (failed) return <ErrorScreen onRetry={() => { setFailed(false); setReloadKey((value) => value + 1); }} />;
+  if (failed) return <ErrorScreen dark={dark} onRetry={() => { setFailed(false); setReloadKey((value) => value + 1); }} />;
 
-  return <WebView key={reloadKey} ref={webView} source={{ uri: appUrl }} onMessage={handleReport} injectedJavaScriptBeforeContentLoaded={"window.__nativeReportBridge = true; true;"} injectedJavaScript={"window.__nativeReportBridge = true; true;"} onShouldStartLoadWithRequest={(request) => { if (request.url === "about:blank") return true; try { if (new URL(request.url).origin === new URL(websiteUrl).origin) return true; } catch {} if (/^(https?:|mailto:)/.test(request.url)) Linking.openURL(request.url).catch(() => Alert.alert("Cannot open link", "No compatible app is available.")); return false; }} style={styles.webView} startInLoadingState renderLoading={() => <LoadingScreen />} onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)} onError={() => setFailed(true)} onHttpError={({ nativeEvent }) => { if (nativeEvent.statusCode >= 400 && nativeEvent.url?.split("#")[0] === websiteUrl.split("#")[0]) setFailed(true); }} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} setSupportMultipleWindows={false} mixedContentMode="never" />;
+  return <WebView key={reloadKey} ref={webView} source={{ uri: appUrl }} onMessage={handleReport} onLoadEnd={() => webView.current?.injectJavaScript("window.dispatchEvent(new Event('native-theme-request')); true;")} injectedJavaScriptBeforeContentLoaded={"window.__nativeReportBridge = true; true;"} injectedJavaScript={"window.__nativeReportBridge = true; true;"} onShouldStartLoadWithRequest={(request) => { if (request.url === "about:blank") return true; try { if (new URL(request.url).origin === new URL(websiteUrl).origin) return true; } catch {} if (/^(https?:|mailto:)/.test(request.url)) Linking.openURL(request.url).catch(() => Alert.alert("Cannot open link", "No compatible app is available.")); return false; }} style={[styles.webView, dark && styles.darkBackground]} startInLoadingState renderLoading={() => <LoadingScreen dark={dark} />} onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)} onError={() => setFailed(true)} onHttpError={({ nativeEvent }) => { if (nativeEvent.statusCode >= 400 && nativeEvent.url?.split("#")[0] === websiteUrl.split("#")[0]) setFailed(true); }} javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} setSupportMultipleWindows={false} mixedContentMode="never" />;
 }
 
 export default function App() {
-  return <SafeAreaView style={styles.app}><StatusBar style="dark" backgroundColor="#f7f8f2" translucent={false} /><NativeWebsite /></SafeAreaView>;
+  const scheme = useColorScheme();
+  const [theme, setTheme] = useState(null);
+  const dark = (theme || scheme) === "dark";
+  const backgroundColor = dark ? "#101b18" : "#f7f8f2";
+  return <SafeAreaView style={[styles.app, {backgroundColor}]}><StatusBar style={dark ? "light" : "dark"} backgroundColor={backgroundColor} translucent={false} /><NativeWebsite onTheme={setTheme} dark={dark} /></SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
+  darkBackground: { backgroundColor: "#101b18" }, darkText: { color: "#e4eee8" }, darkMuted: { color: "#adbbb2" },
   app: { flex: 1, paddingTop: Platform.OS === "android" ? (NativeStatusBar.currentHeight || 24) : 0, backgroundColor: "#f7f8f2" }, webView: { flex: 1, backgroundColor: "#f8faf5" },
   centered: { ...StyleSheet.absoluteFillObject, paddingHorizontal: 30, alignItems: "center", justifyContent: "center", backgroundColor: "#f8faf5" },
   mark: { width: 62, height: 68, marginBottom: 20, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#173f35" },

@@ -1,0 +1,67 @@
+/* App surfaces use theme tokens; instrument canvases retain their calibrated colors. */
+:root { --ring-track:#e9ede8; }
+.theme-toggle { display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-text);cursor:pointer;margin-left:auto; }
+.theme-toggle svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle:hover {box-shadow:0 0 0 3px var(--color-border);}
+@media(min-width:851px){.theme-toggle{order:3;margin-left:16px;}.nav-shell .navigation{margin-left:auto;}}
+@media(max-width:850px){.nav-shell{gap:10px;}.theme-toggle{margin-left:auto;}.menu-toggle{margin-left:0;}}
+@media(max-width:380px){.nav-shell .brand{gap:8px;font-size:16px;}.nav-shell .brand-mark{width:36px;height:42px;font-size:30px;}.nav-shell .brand-sub{font-size:7px;letter-spacing:1px;}.nav-shell .menu-toggle{padding:8px 10px;}}
+:root[data-theme='dark'] {
+ --color-text:#e4eee8;--color-muted:#adbbb2;--color-background:#101b18;
+ --color-surface:#192923;--color-border:#3b5046;--color-accent:#cae59a;--color-focus:#cae59a;
+ --ring-track:#3a4d43;--dark-raised:#22382e;--dark-accent:#c7e79e;
+ color-scheme:dark;
+}
+html[data-theme='dark'] body {background:var(--color-background);color:var(--color-text);}
+html[data-theme='dark'] :is(.site-header,.navigation,.mobile-tab-bar){background:#101b18f5;border-color:var(--color-border);}
+html[data-theme='dark'] :is(.learning-page,.course-card,.account-panel,.experiment-dialog){color:var(--color-text);}
+html[data-theme='dark'] :is(.learning-card,.course-card,.topic-row,.home-stats>a,.progress-ring>div,.account-panel,.stat-card,.panel,.practical-guide,.component-picker,.electronics-readings,.experiment-controls,.live-values-panel,.experiment-result,.quiz-card,.quiz-result,.admin-panel,.experiment-dialog,.circuit-status,.equipment-interaction-panel,.experiment-sidebar){background:var(--color-surface);border-color:var(--color-border);}
+html[data-theme='dark'] :is(.section-tinted,.notice,.account-story,.home-progress,.reading-row,.live-values-grid div,.experiment-formula,.lab-outputs>div,.enhanced-practical .lab-outputs>div,.visual-observation-row,.topic-number,.student-avatar,.stat-symbol,.practical-study-details .study-icon,.lab-step-index,.observation-count,.formula-note){background:var(--dark-raised);color:var(--color-text);border-color:var(--color-border);}
+html[data-theme='dark'] :is(.course-card p,.course-card .course-arrow,.home-stats span:not(.stat-symbol),.learning-page .eyebrow,.topic-row p,.source-note,.method-list,.learning-page label,.option-letter,.attempt-row p,.attempt-score span,.experiment-section p,.experiment-procedure,.simulation-caption,.range-control,.control-state,.live-values-grid span,.quiz-progress-row,.quiz-result p,.admin-count,.admin-form-grid label,.admin-table-wrap table,.admin-table-wrap thead th,.experiment-result p,.quiz-placeholder,.equipment-interaction-panel p,.equipment-interaction-status,.lab-controls-panel,.lab-status-panel,.lab-outputs span,.lab-intro-copy,.lab-control-heading p,.lab-model-note,.visual-observation-row small,.visual-observation-row>span,.practical-study-details summary p,.processor-visual .pv-step-description p,.processor-visual .pv-model-note,.processor-visual .pv-motion-note){color:var(--color-muted);}
+html[data-theme='dark'] :is(.back-link,.text-button,.attempt-score strong,.range-control strong,.live-values-grid strong,.quiz-question-card legend,.quiz-percentage,.result-equation,.lab-outputs strong,.lab-control-heading h3,.processor-visual .pv-heading h3,.processor-visual .pv-step-description strong){color:var(--color-text);}
+html[data-theme='dark'] :is(.experiment-label,.equipment-panel-label,.equipment-clear-button,.accent,.feature-number,.hero-footnote>span:first-child,.navigation>a.active,.navigation>a:not(.button):hover,.text-button:hover){color:var(--dark-accent);}
+html[data-theme='dark'] :is(input:not([type=range]):not([type=radio]):not([type=checkbox]),select,textarea,.learning-page input:not([type=radio]):not([type=range]),.learning-page select,.range-control select,.admin-form-grid input){background:#12221b;color:var(--color-text);border-color:#526b5b;}
+html[data-theme='dark'] input::placeholder,html[data-theme='dark'] textarea::placeholder {color:#a3b2a8;opacity:1;}
+html[data-theme='dark'] :is(.button,.filter.active,.activity-filter.active){background:var(--dark-accent);color:#172c21;border-color:var(--dark-accent);}
+html[data-theme='dark'] .button:hover{background:#ddf0bc;}
+html[data-theme='dark'] :is(.button-secondary,.button-outline,.activity-filter,.filter,.menu-toggle,.close-button,.quiz-question-nav button,.question-dots button,.component-chip,.quiz-option,.learning-page .answer-option,.bit-switch){background:var(--color-surface);color:var(--color-text);border-color:var(--color-border);}
+html[data-theme='dark'] :is(.button-secondary:hover,.button-outline:hover,.quiz-option:hover,.quiz-option-selected,.learning-page .answer-option.selected,.question-dots button.answered,.component-chip.selected,.circuit-status.ready,.topic-number.done,.bit-switch.on,.enhanced-practical .bit-switch.on){background:#2a4938;color:#dcf3ca;border-color:#8cba82;}
+html[data-theme='dark'] :is(.quiz-question-nav .quiz-number-active,.quiz-question-nav button:hover){background:#c7e79e;color:#172c21;}
+html[data-theme='dark'] :is(.badge,.virtual-lab-badge,.activity-ready,.strength,.live-lab-badge,.lab-controls-panel span,.lab-status-panel span,.form-message,.admin-message,.learning-message){background:#294431;color:#d2eab7;border-color:#537649;}
+html[data-theme='dark'] :is(.learning-error,.admin-error,.form-message.form-error){background:#422a26;color:#ffd0ba;border-color:#885a48;}
+html[data-theme='dark'] :is(.quiz-error,.admin-delete,.webxr-message){color:#ffb5a2;}
+html[data-theme='dark'] :is(.strength.weak,.answer-review.incorrect,.quiz-result-fail){background:#3c3321;color:#f2d39b;border-color:#a38955;}
+html[data-theme='dark'] :is(.answer-review,.quiz-result-pass){background:#203b2d;color:var(--color-text);border-color:#719e69;}
+html[data-theme='dark'] :is(.activity-hub-card.sage,.subject-card.sage){background:#22372a;}
+html[data-theme='dark'] :is(.activity-hub-card.peach,.subject-card.peach){background:#3b2e24;}
+html[data-theme='dark'] :is(.activity-hub-card.lavender,.subject-card.lavender){background:#302b42;}
+html[data-theme='dark'] :is(.activity-hub-card.blue,.subject-card.blue){background:#203640;}
+html[data-theme='dark'] .activity-hub-icon{background:#ffffff12;color:var(--color-text);}
+html[data-theme='dark'] :is(.stat-symbol.lavender,.attempt-icon){background:#35304a;color:#d6c8ff;}
+html[data-theme='dark'] :is(.brand-mark,.practical-result,.cta,.continue-card){background:#234b3a;color:#f1f6eb;}
+html[data-theme='dark'] .brand-mark{color:var(--color-accent);}
+html[data-theme='dark'] :is(.home-hero,.subject-banner){background:#214332;border:1px solid #46634f;}
+html[data-theme='dark'] :is(.home-hero,.subject-banner) .eyebrow{color:#c7d9b5;}
+html[data-theme='dark'] .mobile-tab-bar a{color:#b5c4ba;}
+html[data-theme='dark'] .mobile-tab-bar a.active{background:#294431;color:#d2eab7;}
+html[data-theme='dark'] progress,html[data-theme='dark'] progress::-webkit-progress-bar{background:var(--ring-track);}
+html[data-theme='dark'] :is(.topic-row,.attempt-row,.contact-section,.observation-list,.register-state,.practical-study-details,.admin-table-wrap th,.admin-table-wrap td,.principles-strip,.site-footer){border-color:var(--color-border);}
+html[data-theme='dark'] :is(.experiment-note,.gravity-note){color:var(--color-muted)!important;}
+/* Keep apparatus and SVG labels legible on their intentionally light drawing boards. */
+html[data-theme='dark'] :is(.hero-art,.experiment-art,.experiment-simulation,.electronics-bench-stage,.engineering-project-stage,.practical-workspace>.practical-visual,.breadboard){
+ --color-text:#183e35;--color-muted:#52645a;--color-surface:#fff;--color-border:#dfe5dc;color:#183e35;color-scheme:light;
+}
+html[data-theme='dark'] .experiment-simulation .simulation-caption{color:#52645a;}
+html[data-theme='dark'] .hero-art .formula-note{background:#eef3e7;color:#183e35;}
+html[data-theme='dark'] .processor-visual{background:#241f32;color:#ece5f7;border-color:#564764;}
+html[data-theme='dark'] .processor-visual :is(.pv-kicker,.pv-status){color:#d2b8ed;}
+html[data-theme='dark'] .processor-visual :is(.pv-step-number,.pv-controls button){background:#383044;color:#ece5f7;border-color:#716080;}
+html[data-theme='dark'] .processor-visual .pv-controls button.pv-play{background:#d2b8ed;color:#281f34;}
+html[data-theme='dark'] .processor-visual .pv-progress{background:#4d405c;}
+html[data-theme='dark'] .processor-visual .pv-final-result{background:#203a2f;}
+html[data-theme='dark'] .processor-visual .pv-final-result :is(span,p){color:#bde5cf;}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none;}}
+
+html[data-theme='dark'] :is(.activity-filter.active,.filter.active){background:var(--dark-accent);color:#172c21;border-color:var(--dark-accent);}
+
+.form-message.form-error { background:#fff0e9;color:#7b3026;border-color:#d7a79b; }

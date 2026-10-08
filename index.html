@@ -6,6 +6,16 @@
     <meta name="description" content="LabVerse: an interactive learning app for interactive science experiments." />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="theme-color" content="#163d35" />
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('labverse-theme'); } catch {}
+        const theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#101b18' : '#f7f8f2';
+      })();
+    </script>
     <title>LabVerse</title>
   </head>
   <body>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../lib/api.js";
 import { clearToken, getToken, subscribeAuth } from "../lib/authStorage.js";
+import ThemeToggle from "./ThemeToggle.jsx";
 import Brand from "./Brand.jsx";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -44,6 +45,7 @@ export default function Navbar() {
     <header className="site-header">
       <div className="container nav-shell">
         <Brand />
+        <ThemeToggle />
         <button
           className="menu-toggle"
           type="button"
