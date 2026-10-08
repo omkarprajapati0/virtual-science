@@ -1,26 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { experiments } from "../data/experiments.js";
-import { electronicsPracticals, electronicsProjects, sciencePracticals } from "../data/activityCatalog.js";
-import { engineeringProjects } from "../data/engineeringProjects.js";
+import { hubActivities, labSubjects } from "../data/subjectLibrary.js";
 
-const activityPaths = {
-  pendulum: "/virtual-lab/pendulum",
-  "ohms-law": "/virtual-lab/ohms-law",
-  refraction: "/virtual-lab/refraction",
-  titration: "/virtual-lab/titration",
-};
-
-const activityIcons = { pendulum: "↔", "ohms-law": "Ω", refraction: "△", titration: "⚗" };
-
-const hubActivities = [
-  ...experiments.map((activity) => ({ ...activity, path: activityPaths[activity.id], icon: activityIcons[activity.id] })),
-  ...sciencePracticals.map((activity) => ({ ...activity, path: `/virtual-lab/activity/${activity.id}` })),
-  ...electronicsProjects.map((activity) => ({ ...activity, subject: "Electronics", path: `/virtual-lab/electronics/${activity.id}` })),
-  ...electronicsPracticals.map((activity) => ({ ...activity, subject: "Electronics", path: `/virtual-lab/electronics-bench/${activity.id}` })),
-  ...engineeringProjects.map((activity) => ({ ...activity, subject: activity.department, path: `/virtual-lab/engineering/${activity.id}` })),
-];
-
-const subjects = ["All", "Physics", "Chemistry", "Electronics", "Telecommunication", "Mechanical", "Computer Science", "Civil"];
+const subjects = ["All", ...labSubjects.map(subject => subject.title)];
 
 export default function VirtualLabPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,7 +19,7 @@ export default function VirtualLabPage() {
           <h1>Choose an experiment and start learning.</h1>
           <p className="muted activity-hub-intro">Explore science practicals, electronics, communication systems, machines, algorithms, and civil engineering models. Every activity runs directly in your browser.</p>
         </div>
-        <span className="virtual-lab-badge">Desktop learning hub</span>
+        <span className="virtual-lab-badge">Interactive learning hub</span>
       </header>
 
       <div className="activity-filter-row" role="tablist" aria-label="Filter activities by subject">
@@ -50,7 +31,7 @@ export default function VirtualLabPage() {
         {activities.map((experiment, index) => (
           <article className={`activity-hub-card ${experiment.tone}`} key={experiment.id}>
             <div className="activity-card-top"><span className="activity-number">0{index + 1}</span><span className="activity-ready">Ready to start</span></div>
-            <div className="activity-hub-icon" aria-hidden="true">{experiment.icon || activityIcons[experiment.id] || "✦"}</div>
+            <div className="activity-hub-icon" aria-hidden="true">{experiment.icon || "✦"}</div>
             <div className="card-meta"><span>{experiment.subject} · {experiment.category}</span><span>{experiment.duration}</span></div>
             <h2>{experiment.title}</h2>
             <p>{experiment.description}</p>
