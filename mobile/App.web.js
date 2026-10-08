@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { SafeAreaView, StyleSheet } from "react-native";
 
 const websiteUrl =
-  process.env.EXPO_PUBLIC_WEB_APP_URL || "http://localhost:5173";
+  process.env.EXPO_PUBLIC_WEB_APP_URL || "https://labverse-y1tf.onrender.com/";
 
 export default function App() {
   return (

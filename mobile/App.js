@@ -5,7 +5,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { WebView } from "react-native-webview";
 
-const publicWebsiteUrl = "https://omkarprajapati0.github.io/virtual-science/";
+const publicWebsiteUrl = "https://labverse-y1tf.onrender.com/";
 const websiteUrl = process.env.EXPO_PUBLIC_WEB_APP_URL || publicWebsiteUrl;
 const appUrl = `${websiteUrl.split("#")[0]}#/dashboard`;
 

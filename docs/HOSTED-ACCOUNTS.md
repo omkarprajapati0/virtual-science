@@ -2,15 +2,25 @@
 
 The website, Express API and MongoDB database must be available to every student. Each student registers a separate account; attempts, topic completion and contacts are already keyed to that student's user ID. Registration now signs the student in immediately.
 
-## Current local access
+## Current public deployment
+
+LabVerse is live at https://labverse-y1tf.onrender.com/ on Render Free (Singapore), backed by MongoDB Atlas. Render service ID: `srv-db3n9lfavr4c73ag4j20`. The matching APK is `LabVerse-1.2.0.apk`.
+
+The server uses private Render environment variables for `MONGO_URI` and `JWT_SECRET`. Atlas allows the two Render outbound ranges `74.220.52.0/24` and `74.220.60.0/24`, approved by the owner. The existing database account is unchanged. Health check: `/api/health`.
+
+Public API tests verified separate student registration, login, quiz/test scoring, persistent progress, and student isolation. Two explicitly named Deployment QA accounts with `@example.invalid` emails remain as verification records; they contain no real student information.
+
+Local accounts were not copied into Atlas. Students should register on the hosted app. Render Free may sleep when idle.
+
+## Optional local development
 
 Run `npm run start:local`, keep MongoDB running, and use the printed Wi-Fi URL on each phone. Everyone must use the same Wi-Fi and the computer must remain awake. Use `LabVerse-1.1.1-testing.apk`, not the older `Virtual-Science-Lab.apk`. The testing APK is tied to the address documented in [Android installation](ANDROID-INSTALL.md).
 
 The Vite proxy and default API port now both use 5056. Port 5000 on this computer returns a different service's response, which caused the JSON-reading error. If an existing environment file overrides the port, set `VITE_API_PROXY_TARGET` to that API's actual address and restart Vite.
 
-## Public access from any network
+## Recreating the deployment
 
-1. Connect this repository to a Render Blueprint using `render.yaml`. It creates a single web service for the website and API. No service has been created by adding this file.
+1. Connect this repository to a Render Blueprint using `render.yaml`. It creates a single web service for the website and API. The current service was configured through the Render dashboard with equivalent settings.
 2. Supply a MongoDB connection string in Render's private `MONGO_URI` environment variable. Use a dedicated application database user and allow the host's outbound addresses in the database network settings. Do not put database credentials in the frontend, APK or GitHub Pages variables.
 3. Deploy, check `/api/health` reports a connected database, then open the HTTPS service URL. Register two test accounts on separate devices and confirm each sees only its own progress.
 4. Use that HTTPS URL directly on phones. To update the APK, set `EXPO_PUBLIC_WEB_APP_URL` to that same URL at build time and rebuild the Android app. Older APKs do not automatically change their embedded website address.
