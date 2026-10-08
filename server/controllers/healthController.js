@@ -2,13 +2,14 @@ import { env } from "../config/env.js";
 import { isDatabaseConnected } from "../config/database.js";
 
 export function getHealth(request, response) {
-  response.json({
-    success: true,
+  const connected = isDatabaseConnected();
+  response.status(connected ? 200 : 503).json({
+    success: connected,
     data: {
-      status: "ok",
+      status: connected ? "ok" : "unavailable",
       service: "virtual-science-lab-api",
       environment: env.nodeEnv,
-      database: isDatabaseConnected() ? "connected" : "disconnected",
+      database: connected ? "connected" : "disconnected",
       timestamp: new Date().toISOString(),
     },
   });

@@ -1,7 +1,7 @@
 # Deploys the website and account API together. Supply MONGO_URI privately in Render.
 services:
   - type: web
-    name: virtual-science-lab
+    name: labverse
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build

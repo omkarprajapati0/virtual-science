@@ -7,14 +7,16 @@ const server = await (async () => {
   try {
     if (!env.jwtSecret)
       throw new Error("JWT_SECRET is required to start the API");
+    if (env.nodeEnv === 'production' && !process.env.MONGO_URI)
+      throw new Error('MONGO_URI is required for the hosted database');
     await connectDatabase();
     await ensureExperimentCatalog();
     return app.listen(env.port, () => {
-      console.log(`Virtual Science Lab API listening on port ${env.port}`);
+      console.log(`LabVerse API listening on port ${env.port}`);
     });
   } catch (error) {
     console.error(
-      "Unable to start API because MongoDB is unavailable",
+      "Unable to start LabVerse API:",
       error.message,
     );
     process.exit(1);
