@@ -7,11 +7,11 @@ export function buildProgressReport(user,data){
  function page(){doc.addPage();y=20;}
  function line(text,size=11,bold=false){const lines=doc.setFont('helvetica',bold?'bold':'normal').setFontSize(size).splitTextToSize(ascii(text),170);for(const l of lines){if(y>273)page();doc.text(l,20,y);y+=size*.48+2;}return y;}
  doc.setFillColor(23,63,53);doc.rect(0,0,210,8,'F');doc.setTextColor(23,63,53);
- line('VIRTUAL SCIENCE LAB',11,true);line('Student progress report',24,true);y+=4;
+ line('LABVERSE',11,true);line('Student progress report',24,true);y+=4;
  line(`Student: ${user.name}`);line(`Email: ${user.email}`);line(`Generated: ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST`);y+=5;
  line('Learning overview',15,true);line(`Topics complete: ${data.completedTopics}/${data.totalTopics} (${data.progress}%)`);line(`Quiz average: ${score(data.quizScore)} | Test average: ${score(data.testScore)}`);line(`Saved attempts: ${data.attemptCount}`);y+=5;
  for(const subject of data.subjects){if(y>235)page();line(`${subject.short} - ${subject.title}`,13,true);line(`Completed: ${subject.completedTopics}/${subject.totalTopics} | Progress: ${subject.progress}%`);line(`Quiz: ${score(subject.quizScore)} | Test: ${score(subject.testScore)} | ${subject.strength}`);y+=4;}
- line('How to read this report',13,true);line('Progress is the percentage of topics marked complete by the student. Scores are averages across saved attempts, not topic completion. Strong: 75% or higher; developing: 50-74%; needs practice: below 50%. No attempts means not assessed.',10);y+=6;
+ line('How to read this report',13,true);line('Progress includes topics marked complete and science practicals with a submitted quiz. Scores are averages across saved attempts, not topic completion. Strong: 75% or higher; developing: 50-74%; needs practice: below 50%. No attempts means not assessed.',10);y+=6;
  line('Assessment history',15,true);
  if(!data.attempts.length)line('No assessments completed yet.');
  for(const a of data.attempts){if(y>250)page();line(`${a.courseId.toUpperCase()} | ${a.kind.toUpperCase()}${a.topicId?` | ${a.topicId}`:''} | ${a.marks}/${a.total} (${a.percentage}%)`,11,true);line(`${new Date(a.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST | Result ID: ${a._id}`,9);y+=3;}

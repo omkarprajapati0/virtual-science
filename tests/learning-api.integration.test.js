@@ -39,3 +39,23 @@ test('only admin can see student performance and no credentials appear',async()=
  assert.equal((await api('/learning/students',tokens[0])).status,403);
  const res=await api('/learning/students',tokens[2]);assert.equal(res.status,200);assert.ok(!JSON.stringify(res.body).includes('passwordHash'));const student=res.body.data.find(s=>s._id===String(ids[0]));assert.equal(student.attemptCount,2);assert.equal(student.quizScore,50);
 });
+test('all-subject summary combines science quizzes and saved activities without leaking between students',async()=>{
+ const {default:Experiment}=await import('../server/models/Experiment.js');
+ const {default:QuizAttempt}=await import('../server/models/QuizAttempt.js');
+ const {default:Progress}=await import('../server/models/Progress.js');
+ const {ensureExperimentCatalog}=await import('../server/services/seedCatalog.js');await ensureExperimentCatalog();
+ const experiment=await Experiment.findOne({id:'pendulum'});
+ try{
+  await QuizAttempt.create({user:ids[0],experiment:experiment._id,requestId:`${run}-science`,answers:{},marks:4,total:5,percentage:80});
+  await Progress.create({user:ids[0],experiment:experiment._id,status:'completed',quizScore:80,attempts:1});
+  await api('/learning/topics/pendulum',tokens[0],{completed:true},'PUT');
+  assert.equal((await api('/learning/topics/network-routing',tokens[0],{completed:true},'PUT')).status,200);
+  const summary=(await api('/learning/summary',tokens[0])).body.data;
+  assert.equal(summary.subjects.length,9);assert.equal(summary.totalTopics,77);assert.equal(summary.completedTopics,2);
+  assert.equal(summary.attemptCount,3);assert.equal(summary.subjects.find(s=>s.id==='physics').score,80);
+  assert.equal(summary.attempts.find(a=>a.courseId==='physics').topicTitle,'Simple Pendulum');
+  assert.ok(!JSON.stringify(summary.attempts).includes('answers'));
+  const other=(await api('/learning/summary',tokens[1])).body.data;assert.equal(other.completedTopics,0);assert.equal(other.attemptCount,0);
+  const teacher=(await api('/learning/students',tokens[2])).body.data.find(s=>s._id===String(ids[0]));assert.equal(teacher.completedTopics,2);assert.equal(teacher.subjects.length,9);
+ }finally{await QuizAttempt.deleteMany({user:{$in:ids}});await Progress.deleteMany({user:{$in:ids}});}
+});

@@ -29,3 +29,7 @@ The Vite proxy and default API port now both use 5056. Port 5000 on this compute
 The initial template uses a free web-service plan. Check current hosting limits before choosing it for regular student use; free services may sleep while idle. Existing local student records are not automatically transferred to a hosted MongoDB database.
 
 References: [Render Express deployment](https://render.com/docs/deploy-node-express-app), [Render Blueprint configuration](https://render.com/docs/blueprint-spec), [GitHub Pages static hosting](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+
+## Unified progress
+
+The dashboard, Progress page, PDF report, and teacher summary cover all nine existing subjects (77 topics/activities). DT/DTM assessment attempts and existing science quiz attempts are combined per student. Completion is the union of manually completed activities and science practicals with completed quiz records; a practical is counted only once. Every existing lab activity offers a signed-in completion control. Activities without an assessment remain “Not assessed” rather than receiving a fabricated score. The dashboard completed count remains a single number.

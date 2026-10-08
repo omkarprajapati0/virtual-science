@@ -1,3 +1,4 @@
+import ActivityCompletion from "../src/components/ActivityCompletion.jsx";
 import MobileNav from "../src/components/MobileNav.jsx";
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
@@ -22,7 +23,7 @@ export default function AppLayout() {
       "/quiz/refraction": "Refraction Quiz",
       "/quiz/titration": "Titration Quiz",
     };
-    document.title = `${titles[pathname] || (pathname.startsWith("/subjects") ? "Subjects & practicals" : pathname.startsWith("/assessment") ? "Assessment" : pathname === "/progress" ? "Your progress" : "Virtual Lab")} | Virtual Science Lab`;
+    document.title = `${titles[pathname] || (pathname.startsWith("/subjects") ? "Subjects & practicals" : pathname.startsWith("/assessment") ? "Assessment" : pathname === "/progress" ? "Your progress" : "Virtual Lab")} | LabVerse`;
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
@@ -34,6 +35,7 @@ export default function AppLayout() {
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         <Outlet />
+        <ActivityCompletion key={pathname} />
       </main>
       <Footer />
       <MobileNav />

@@ -41,3 +41,13 @@ test('8086 explorer handles width, carry, overflow, division, BCD and rotation',
  assert.equal(processorOutput('rotate',{a:0x81,mode:'ROL'}).Result,'03h');assert.equal(processorOutput('rotate',{a:0x81,mode:'RCR',carry:1}).Result,'C0h');
  const array=[10,2,255,2];assert.equal(processorOutput('count',{array,b:2}).Occurrences,2);assert.equal(processorOutput('sort',{array}).Sorted,'02h 02h 0Ah FFh');assert.deepEqual(array,[10,2,255,2]);
 });
+test('progress covers every subject and ignores duplicate or unknown completions',()=>{
+ const summary=summarizeLearning([{courseId:'physics',kind:'quiz',percentage:80}],['dt-1','pendulum','pendulum','network-routing','unknown']);
+ assert.equal(summary.subjects.length,9);
+ assert.equal(summary.totalTopics,77);
+ assert.equal(summary.completedTopics,3);
+ assert.equal(summary.subjects.find(s=>s.id==='physics').score,80);
+ assert.equal(summary.subjects.find(s=>s.id==='computer-science').completedTopics,1);
+ assert.equal(summary.subjects.find(s=>s.id==='civil').score,null);
+ assert.equal(summary.subjects.find(s=>s.id==='computer-science').path,'/virtual-lab?subject=Computer%20Science');
+});

@@ -4,7 +4,8 @@ import {Attempt,TopicCompletion,ReportContact} from '../models/Learning.js';
 import User from '../models/User.js';
 import {findCourse,findPractical} from '../../shared/courses.js';
 import {assessmentQuestions,gradeAssessment} from '../services/questionBank.js';
-import {summarizeLearning} from '../services/learningSummary.js';
+import {studentLearning} from '../services/studentLearning.js';
+import {hubActivities} from '../../src/data/subjectLibrary.js';
 const router=Router();
 router.use(authenticateToken);
 function invalid(message,statusCode=400){return Object.assign(new Error(message),{statusCode});}
@@ -15,9 +16,7 @@ function selection(body){
  return assessmentQuestions(courseId,kind,topicId);
 }
 router.get('/summary',async(req,res)=>{
- const [attempts,completions,contacts]=await Promise.all([Attempt.find({user:req.user._id}).sort({createdAt:-1}).select('-answers').lean(),TopicCompletion.find({user:req.user._id}).lean(),ReportContact.find({user:req.user._id}).select('name email').lean()]);
- const completed=completions.map(c=>c.topicId);
- res.json({success:true,data:{...summarizeLearning(attempts,completed),attempts,completed,contacts}});
+ res.json({success:true,data:await studentLearning(req.user._id)});
 });
 router.get('/assessment',async(req,res)=>{
  const questions=selection(req.query).map(({answer,...q})=>q);
@@ -35,7 +34,7 @@ router.post('/attempts',async(req,res)=>{
  res.status(201).json({success:true,data:{attempt,review:questions.map(q=>({...q,selected:attempt.answers[q.id]}))}});
 });
 router.put('/topics/:id',async(req,res)=>{
- if(!findPractical(req.params.id))throw invalid('Topic not found',404);
+ if(!findPractical(req.params.id)&&!hubActivities.some(a=>a.id===req.params.id))throw invalid('Topic not found',404);
  if(typeof req.body?.completed!=='boolean')throw invalid('completed must be true or false');
  if(req.body.completed)await TopicCompletion.updateOne({user:req.user._id,topicId:req.params.id},{$setOnInsert:{topicId:req.params.id}},{upsert:true});
  else await TopicCompletion.deleteOne({user:req.user._id,topicId:req.params.id});
@@ -54,7 +53,8 @@ router.delete('/contacts/:id',async(req,res)=>{
  res.json({success:true});
 });
 router.get('/students',authorizeRoles('admin'),async(req,res)=>{
- const [students,attempts,topics]=await Promise.all([User.find({role:'student'}).select('name email').lean(),Attempt.find().select('-answers').lean(),TopicCompletion.find().lean()]);
- res.json({success:true,data:students.map(s=>({...s,...summarizeLearning(attempts.filter(a=>String(a.user)===String(s._id)),topics.filter(t=>String(t.user)===String(s._id)).map(t=>t.topicId))}))});
+ const students=await User.find({role:'student'}).select('name email').lean();
+ const results=await Promise.all(students.map(async s=>{const {attempts,completed,contacts,...summary}=await studentLearning(s._id);return {...s,...summary};}));
+ res.json({success:true,data:results});
 });
 export default router;
