@@ -18,6 +18,11 @@ const procedures = {
 
 export default function SciencePracticalPage() {
   const { activityId } = useParams();
+  // Each practical owns its inputs, readings and animation state.
+  return <PracticalSession key={activityId} activityId={activityId} />;
+}
+
+function PracticalSession({ activityId }) {
   const activity = sciencePracticals.find((item) => item.id === activityId);
   const [values, setValues] = useState(
     () => Object.fromEntries(activity?.controls.map((control) => [control.key, control.initial]) || []),

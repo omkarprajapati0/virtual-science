@@ -13,6 +13,11 @@ const procedures = {
 
 export default function ElectronicsBenchPage() {
   const { experimentId } = useParams();
+  // Each practical owns its inputs, readings and animation state.
+  return <PracticalSession key={experimentId} experimentId={experimentId} />;
+}
+
+function PracticalSession({ experimentId }) {
   const activity = electronicsPracticals.find((item) => item.id === experimentId);
   const [values, setValues] = useState(() => Object.fromEntries(activity?.controls.map((control) => [control.key, control.initial]) || []));
   const [readings, setReadings] = useState([]);

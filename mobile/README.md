@@ -44,8 +44,8 @@ cd mobile
 npx eas-cli build --platform android --profile preview
 ```
 
-The current testing build is `LabVerse-1.1.1-testing.apk` at the repository root. See [Android installation notes](../docs/ANDROID-INSTALL.md). It uses the combined local website/API at port 5056 and requires the phone and computer on the same Wi-Fi. Start `npm run start:local` at the root before opening it. The older `Virtual-Science-Lab.apk` is retained for reference.
+The current APK is `LabVerse-1.3.0.apk` at the repository root. See [Android installation notes](../docs/ANDROID-INSTALL.md). It connects to the public HTTPS website and works on any internet connection. The computer does not need to stay on. Older local testing APKs should be replaced.
 
 ## Student learning update
 
-See [learning documentation](../docs/LEARNING.md) for the 33 syllabus practicals, assessments, reports, database behavior and deployment steps. The 1.1.0 testing APK includes the native PDF download/share bridge.
+See [learning documentation](../docs/LEARNING.md) for the 33 syllabus practicals, assessments, reports, database behavior and deployment steps. The current APK includes native PDF download/sharing and light/dark theme synchronization.

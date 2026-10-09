@@ -25,6 +25,11 @@ function circuitMessage(project, powered, sensorValue, alarmPressed) {
 
 export default function ElectronicsProjectPage() {
   const { projectId } = useParams();
+  // Each practical owns its inputs, readings and animation state.
+  return <PracticalSession key={projectId} projectId={projectId} />;
+}
+
+function PracticalSession({ projectId }) {
   const project = electronicsProjects.find((item) => item.id === projectId);
   const [selected, setSelected] = useState([]);
   const [powered, setPowered] = useState(false);

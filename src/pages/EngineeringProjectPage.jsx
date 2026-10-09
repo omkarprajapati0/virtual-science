@@ -7,6 +7,11 @@ const defaultsFor = (project) => Object.fromEntries(project?.controls.map((contr
 
 export default function EngineeringProjectPage() {
   const { projectId } = useParams();
+  // Each practical owns its inputs, readings and animation state.
+  return <PracticalSession key={projectId} projectId={projectId} />;
+}
+
+function PracticalSession({ projectId }) {
   const project = engineeringProjects.find((item) => item.id === projectId);
   const [values, setValues] = useState(() => defaultsFor(project));
   const [readings, setReadings] = useState([]);
