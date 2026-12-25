@@ -560,3 +560,6 @@ Added twenty interactive engineering projects beyond the existing science and el
 Each project includes guided procedure, adjustable controls, an animated or responsive model, calculated observations, reset controls, and a four-entry lab record. Open **Virtual Lab** and filter by department to launch a project.
 
 The twelve most recently added simulations were upgraded on 2026-09-13. Their visuals now use the actual control values: FM carrier density and bandwidth, sampled signal points and aliasing state, antenna receiver angle, spring frequency, animated engine piston/crank motion, heat-exchanger outlet temperatures, algorithm-specific sorting motion, FIFO frame contents, selected packet route, truss geometry, concrete water–cement state, and survey sight-line elevation. Reduced-motion preferences disable continuous animations.
+
+
+Enjoy this Open-Source project
